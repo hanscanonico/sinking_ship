@@ -748,6 +748,13 @@ models:
 		--python tools/export_model.py -- "$$dir/$$name.glb" | { grep '^export_model' || true; } \
 		|| exit 1; done
 
+# `make textures [NAMES="grain …"]` fetches the scanned CC0 material sets the ship is
+# painted with from Poly Haven and packs them for Godot into assets/textures/NAME/
+# (tools/fetch_textures.py; needs Pillow). Not part of verify: the packed maps are
+# committed, and assets/LICENSES.md records where each came from.
+textures:
+	python3 tools/fetch_textures.py $(NAMES)
+
 model-sources:
 	$(call require-blender)
 	@set -o pipefail; for dir in $(MODEL_DIRS); do name=$$(basename $$dir); \
@@ -888,7 +895,7 @@ format-check:
 # test is already one of test's scripts.
 .NOTPARALLEL:
 
-.PHONY: import native run replay match capture smoke play crew flood-invariants net-bench sim-bench exactness bench serve-local online-e2e export-server \
+.PHONY: textures import native run replay match capture smoke play crew flood-invariants net-bench sim-bench exactness bench serve-local online-e2e export-server \
 	export-web export-mac export-win export-linux export-server-mac serve-web-local serve-web-local-stop fps arena \
 	hits bake census art-lint art-lint-changed art-lint-costs test test-changed durations goldens verify verify-changed check guard-check guard-check-changed ship ship-gen-check ship-gen-check-changed ship-check bake-ship \
 	bake-check ship-scene preview \
