@@ -40,6 +40,6 @@ vec3 sea_waterline(vec3 albedo, vec3 world_pos, vec3 world_normal, float time, o
 // [world_pos] at [time]: all of it at the surface or above it, less and bluer the
 // deeper it lies. The caller dims its colour, and whatever light it gives off, by it.
 vec3 sea_light(vec3 world_pos, float time) {
-	float under = max(sea_ripple(world_pos.xz, time) - world_pos.y, 0.0);
-	return exp(-SEA_ABSORPTION * under * LIGHT_SLANT);
+	float sunk = max(sea_ripple(world_pos.xz, time) - world_pos.y, 0.0);
+	return exp(-SEA_ABSORPTION * sunk * LIGHT_SLANT);
 }

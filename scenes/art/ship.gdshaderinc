@@ -1,28 +1,26 @@
-// Every paint of the dressed ship (ShipArt) in one shader, lit like the crew —
-// toon diffuse, no specular — and darkened toward the crew's ink at each face's
-// rim, so a box reads as a bevelled piece rather than a box. The mesh is in ship
+// Every paint of the dressed ship (ShipArt) in one shader, lit physically (lit.gdshaderinc):
+// each finish its own roughness, a sheen off paint and a dull timber. The mesh is in ship
 // space, so a pattern laid on ship coordinates stays put as the ship tilts.
 //
-// Per vertex (ShipMesh): COLOR is the paint's base colour; UV.x the height above
-// the piece's foot and UV.y the depth below its top, for bands of trim; UV2.x how
-// far into the face's rim the point lies; UV2.y whether it stands outdoors. An
+// Per vertex (ShipMesh): COLOR is the paint's base colour, in sRGB; UV.x the height above
+// the piece's foot and UV.y the depth below its top, for bands of trim; UV2.y whether it
+// stands outdoors (UV2.x, how far into the face's rim the point lies, is not read). An
 // indoor face never takes the sun, whatever the shadow map says, and takes only a
 // little of the sky's ambient — what the lamps leave dark stays dim, never black;
 // an outdoor face takes no lamp.
 
 #include "res://scenes/art/waterline.gdshaderinc"
+#include "res://scenes/art/lit.gdshaderinc"
 
 uniform int finish = 0;
-uniform vec4 ink : source_color = vec4(0.137, 0.149, 0.18, 1.0);
-uniform float rim_strength = 0.6;
 // The share of the sky's ambient light an indoor face keeps.
 uniform float indoor_ambient = 0.35;
 // How far indoors (0…1) a piece that moves stands — a crate (ShipArt), built
 // outdoors: it takes its faces in as it crosses a doorway, never at once.
 uniform float indoors = 0.0;
 // The share of a lamp's light a face turned away from it still takes: what the
-// room's walls would bounce back.
-uniform float lamp_bounce = 0.35;
+// room's walls would bounce back, over what the screen-space bounce (SSIL) finds.
+uniform float lamp_bounce = 0.15;
 // A deck about to give way (ShipArt.show_sinking): tinted toward flash_colour and
 // glowing with it, by flash (0 or 1 as the telegraph blinks).
 uniform float flash = 0.0;
@@ -118,6 +116,23 @@ const int CABIN = 4;
 const int FUNNEL = 5;
 const int PLATE = 8;
 const int ROUGH = 9;
+
+// Each finish's roughness, by its number: a painted face's gloss, an oiled deck's, bare
+// timber's dullness.
+float finish_roughness() {
+	if (finish == DECK) {
+		return 0.72;
+	} else if (finish == HULL || finish == FUNNEL) {
+		return 0.5;
+	} else if (finish == HOUSE || finish == PLATE) {
+		return 0.5;
+	} else if (finish == CABIN) {
+		return 0.6;
+	} else if (finish == ROUGH) {
+		return 0.9;
+	}
+	return 0.65;
+}
 
 varying vec3 ship_pos;
 varying vec3 ship_normal;
@@ -323,7 +338,7 @@ void fragment() {
 		discard;
 	}
 #endif
-	vec3 colour = COLOR.rgb;
+	vec3 colour = lit_linear(COLOR.rgb);
 	if (finish == DECK && ship_normal.y > 0.5) {
 		colour = planks(colour);
 	} else if (finish == HULL) {
@@ -339,16 +354,15 @@ void fragment() {
 	} else if (finish == ROUGH) {
 		colour = rough(colour);
 	}
-	float rim = smoothstep(0.0, 1.0, UV2.x);
-	ALBEDO = mix(colour, ink.rgb, rim * rim_strength);
+	ALBEDO = colour;
 	vec3 world_pos = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 world_normal = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	// The sea's lap line and wet paint, outdoors only: indoors no sea reaches.
 	float lap;
 	ALBEDO = mix(ALBEDO, sea_waterline(ALBEDO, world_pos, world_normal, TIME, lap), outdoor);
 	lap *= outdoor;
-	ROUGHNESS = 1.0;
-	SPECULAR = 0.0;
+	ROUGHNESS = finish_roughness();
+	SPECULAR = 0.5;
 	AO = mix(indoor_ambient, 1.0, outdoor);
 	AO_LIGHT_AFFECT = 0.0;
 	ALBEDO = mix(ALBEDO, flash_colour.rgb, flash * flash_strength);
@@ -374,9 +388,10 @@ void fragment() {
 }
 
 void light() {
-	float facing = dot(NORMAL, LIGHT);
-	float lit = LIGHT_IS_DIRECTIONAL
-		? smoothstep(0.0, 0.12, facing) * outdoor
-		: mix(lamp_bounce, 1.0, smoothstep(-0.2, 0.55, facing)) * (1.0 - outdoor);
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * lit / PI;
+	float reach = LIGHT_IS_DIRECTIONAL ? outdoor : 1.0 - outdoor;
+	float facing = max(dot(NORMAL, LIGHT), 0.0);
+	float diffuse = LIGHT_IS_DIRECTIONAL ? facing : mix(lamp_bounce, 1.0, facing);
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * diffuse * reach / PI;
+	SPECULAR_LIGHT +=
+		LIGHT_COLOR * ATTENUATION * SPECULAR_AMOUNT * reach * lit_specular(NORMAL, LIGHT, VIEW, ROUGHNESS);
 }

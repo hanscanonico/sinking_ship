@@ -7,7 +7,7 @@
 // +z, arms out along x. Painting from rest keeps every edge crisp and riding the
 // skin as the rig bends; every colour is a uniform, so the coat is the seat's.
 shader_type spatial;
-render_mode diffuse_toon, specular_disabled;
+render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform vec3 coat : source_color = vec3(0.84, 0.37, 0.0);
 uniform vec3 trousers : source_color = vec3(0.23, 0.24, 0.27);

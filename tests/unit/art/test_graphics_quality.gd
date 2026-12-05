@@ -14,6 +14,8 @@ func test_high_is_the_look_as_tuned() -> void:
 	assert_eq(high.shadow_distance, sun.directional_shadow_max_distance)
 	assert_almost_eq(high.shadow_split, sun.directional_shadow_split_1, 1e-6)
 	assert_eq(high.glow, dusk.glow_enabled)
+	assert_eq(high.ssao, dusk.ssao_enabled)
+	assert_eq(high.ssil, dusk.ssil_enabled)
 	assert_eq(high.msaa, ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d"))
 	assert_eq(
 		high.shadow_size,
@@ -55,6 +57,8 @@ func test_each_cheaper_preset_costs_no_more() -> void:
 		assert_lte(cheaper.lamps, dearer.lamps)
 		assert_lte(cheaper.render_scale, dearer.render_scale)
 		assert_false(cheaper.glow and not dearer.glow)
+		assert_false(cheaper.ssao and not dearer.ssao)
+		assert_false(cheaper.ssil and not dearer.ssil)
 
 
 func test_the_finer_shadow_piece_stays_a_few_metres_from_the_eye() -> void:

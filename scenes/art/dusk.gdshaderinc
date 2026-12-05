@@ -1,17 +1,18 @@
-// The dusk the sky (sky.gdshader) and the sea (water.gdshader) share: one
-// gradient, so the far sea fades into exactly the colour the sky has just above
-// the horizon and the two meet in one line. Below the horizon it holds the
-// horizon's colour. gloom (0…1) dims and cools it all as the sinking advances
-// (SeaAndSky) — presentation only.
+// The sky the sky shader (sky.gdshader), the sea (water.gdshader) and the iceberg share —
+// named the dusk from when it was one; it is a clear afternoon's now (#874): a deep blue
+// overhead paling to a hazy white at the horizon, brightest round the sun. One gradient, so
+// the far sea fades into exactly the colour the sky has just above the horizon and the two
+// meet in one line. Below the horizon it holds the horizon's colour. gloom (0…1) greys and
+// dims it all toward an overcast as the sinking advances (SeaAndSky) — presentation only.
 
-uniform vec4 zenith_colour : source_color = vec4(0.2, 0.24, 0.43, 1.0);
-uniform vec4 high_colour : source_color = vec4(0.48, 0.42, 0.6, 1.0);
-uniform vec4 low_colour : source_color = vec4(0.82, 0.55, 0.56, 1.0);
-uniform vec4 horizon_colour : source_color = vec4(0.93, 0.68, 0.55, 1.0);
+uniform vec4 zenith_colour : source_color = vec4(0.16, 0.34, 0.64, 1.0);
+uniform vec4 high_colour : source_color = vec4(0.33, 0.54, 0.8, 1.0);
+uniform vec4 low_colour : source_color = vec4(0.6, 0.74, 0.88, 1.0);
+uniform vec4 horizon_colour : source_color = vec4(0.8, 0.85, 0.9, 1.0);
 // The horizon under the sun, and the halo round it.
-uniform vec4 glow_colour : source_color = vec4(1.0, 0.8, 0.56, 1.0);
-// What the dusk greys toward as it dims.
-uniform vec4 gloom_colour : source_color = vec4(0.36, 0.38, 0.52, 1.0);
+uniform vec4 glow_colour : source_color = vec4(1.0, 0.96, 0.88, 1.0);
+// What the sky greys toward as it dims: an overcast's.
+uniform vec4 gloom_colour : source_color = vec4(0.5, 0.53, 0.58, 1.0);
 uniform float gloom : hint_range(0.0, 1.0) = 0.0;
 
 // How far round the horizon toward the sun [dir] looks: 1 under it, 0 away.
@@ -33,8 +34,8 @@ vec3 dusk_sky(vec3 dir, vec3 sun) {
 	colour = mix(colour, high_colour.rgb, smoothstep(0.1, 0.45, d.y));
 	colour = mix(colour, zenith_colour.rgb, smoothstep(0.4, 1.0, d.y));
 	// A thin bright line along the horizon, brightest under the sun.
-	colour += glow_colour.rgb * exp(-d.y * 60.0) * (0.06 + 0.14 * toward * toward);
+	colour += glow_colour.rgb * exp(-d.y * 60.0) * (0.04 + 0.08 * toward * toward);
 	float halo = max(dot(d, sun), 0.0);
-	colour += glow_colour.rgb * (0.3 * pow(halo, 6.0) + 0.5 * pow(halo, 60.0));
+	colour += glow_colour.rgb * (0.12 * pow(halo, 8.0) + 0.6 * pow(halo, 120.0));
 	return dusk_dim(colour);
 }

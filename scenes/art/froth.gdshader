@@ -107,7 +107,7 @@ void fragment() {
 void light() {
 	float facing = dot(NORMAL, LIGHT);
 	float lit = LIGHT_IS_DIRECTIONAL
-		? smoothstep(0.0, 0.12, facing) * outdoor
-		: mix(lamp_bounce, 1.0, smoothstep(-0.2, 0.55, facing)) * (1.0 - outdoor);
+		? max(facing, 0.0) * outdoor
+		: mix(lamp_bounce, 1.0, max(facing, 0.0)) * (1.0 - outdoor);
 	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * lit / PI;
 }

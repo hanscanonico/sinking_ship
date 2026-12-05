@@ -261,11 +261,11 @@ msgstr "Haute"
 msgid "Half the 3D resolution, short hard sun shadows, the sea's fine detail close by only, water that mirrors the sky alone, few lamps behind walls, no smoothing of edges and no glow."
 msgstr "Résolution 3D réduite de moitié, ombres du soleil courtes et dures, détails fins de la mer seulement de près, eau qui ne reflète que le ciel, peu de lampes derrière les murs, ni lissage des bords ni halo."
 
-msgid "Sun shadows over the whole ship, the sea's fine detail to the middle distance, the ship mirrored in the water, every lamp nearby, smoothed edges and glow."
-msgstr "Ombres du soleil sur tout le navire, détails fins de la mer jusqu'à mi-distance, navire reflété dans l'eau, toutes les lampes proches, bords lissés et halo."
+msgid "Sun shadows over the whole ship, the sea's fine detail to the middle distance, the ship mirrored in the water, every lamp nearby, smoothed edges, glow and shade in corners."
+msgstr "Ombres du soleil sur tout le navire, détails fins de la mer jusqu'à mi-distance, navire reflété dans l'eau, toutes les lampes proches, bords lissés, halo et ombre dans les recoins."
 
-msgid "Sun shadows to 70 m, the sea's fine detail far out, the water mirroring further, every lamp nearby, smoothed edges and glow: the look as tuned, whatever it costs."
-msgstr "Ombres du soleil jusqu'à 70 m, détails fins de la mer au loin, reflets dans l'eau plus lointains, toutes les lampes proches, bords lissés et halo : le rendu voulu, quel qu'en soit le coût."
+msgid "Sun shadows to 70 m, the sea's fine detail far out, the water mirroring further, every lamp nearby, smoothed edges, glow, shade in corners and light bounced off what is near: the look as tuned, whatever it costs."
+msgstr "Ombres du soleil jusqu'à 70 m, détails fins de la mer au loin, reflets dans l'eau plus lointains, toutes les lampes proches, bords lissés, halo, ombre dans les recoins et lumière renvoyée par ce qui est proche : le rendu voulu, quel qu'en soit le coût."
 
 # Actions and what to press
 

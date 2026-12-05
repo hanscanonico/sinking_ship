@@ -1,6 +1,6 @@
 // A cargo lamp's tin shade among its fellows' (LampGlobes): toon-lit, no specular, both sides.
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_toon, specular_disabled;
+render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 #include "res://scenes/art/lamp_globe.gdshaderinc"
 

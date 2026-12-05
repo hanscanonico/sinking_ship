@@ -261,11 +261,11 @@ msgstr "Alta"
 msgid "Half the 3D resolution, short hard sun shadows, the sea's fine detail close by only, water that mirrors the sky alone, few lamps behind walls, no smoothing of edges and no glow."
 msgstr "La mitad de la resolución 3D, sombras del sol cortas y duras, detalle fino del mar solo de cerca, agua que solo refleja el cielo, pocas lámparas tras las paredes, sin suavizado de bordes ni resplandor."
 
-msgid "Sun shadows over the whole ship, the sea's fine detail to the middle distance, the ship mirrored in the water, every lamp nearby, smoothed edges and glow."
-msgstr "Sombras del sol en todo el barco, detalle fino del mar hasta media distancia, el barco reflejado en el agua, todas las lámparas cercanas, bordes suavizados y resplandor."
+msgid "Sun shadows over the whole ship, the sea's fine detail to the middle distance, the ship mirrored in the water, every lamp nearby, smoothed edges, glow and shade in corners."
+msgstr "Sombras del sol en todo el barco, detalle fino del mar hasta media distancia, el barco reflejado en el agua, todas las lámparas cercanas, bordes suavizados, resplandor y sombra en los rincones."
 
-msgid "Sun shadows to 70 m, the sea's fine detail far out, the water mirroring further, every lamp nearby, smoothed edges and glow: the look as tuned, whatever it costs."
-msgstr "Sombras del sol hasta 70 m, detalle fino del mar a lo lejos, reflejos en el agua más lejanos, todas las lámparas cercanas, bordes suavizados y resplandor: el aspecto previsto, cueste lo que cueste."
+msgid "Sun shadows to 70 m, the sea's fine detail far out, the water mirroring further, every lamp nearby, smoothed edges, glow, shade in corners and light bounced off what is near: the look as tuned, whatever it costs."
+msgstr "Sombras del sol hasta 70 m, detalle fino del mar a lo lejos, reflejos en el agua más lejanos, todas las lámparas cercanas, bordes suavizados, resplandor, sombra en los rincones y luz rebotada por lo cercano: el aspecto previsto, cueste lo que cueste."
 
 # Actions and what to press
 
