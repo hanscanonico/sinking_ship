@@ -5,10 +5,10 @@
 // meet in one line. Below the horizon it holds the horizon's colour. gloom (0…1) greys and
 // dims it all toward an overcast as the sinking advances (SeaAndSky) — presentation only.
 
-uniform vec4 zenith_colour : source_color = vec4(0.16, 0.34, 0.64, 1.0);
-uniform vec4 high_colour : source_color = vec4(0.33, 0.54, 0.8, 1.0);
-uniform vec4 low_colour : source_color = vec4(0.6, 0.74, 0.88, 1.0);
-uniform vec4 horizon_colour : source_color = vec4(0.8, 0.85, 0.9, 1.0);
+uniform vec4 zenith_colour : source_color = vec4(0.11, 0.27, 0.56, 1.0);
+uniform vec4 high_colour : source_color = vec4(0.22, 0.43, 0.73, 1.0);
+uniform vec4 low_colour : source_color = vec4(0.46, 0.63, 0.83, 1.0);
+uniform vec4 horizon_colour : source_color = vec4(0.7, 0.78, 0.87, 1.0);
 // The horizon under the sun, and the halo round it.
 uniform vec4 glow_colour : source_color = vec4(1.0, 0.96, 0.88, 1.0);
 // What the sky greys toward as it dims: an overcast's.
