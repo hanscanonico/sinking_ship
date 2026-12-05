@@ -12,7 +12,7 @@
 // the light the sea scatters back up and whatever lies under the surface — bent by the
 // waves and dimmed and tinted by the water between, so a drowned deck shows a few
 // metres down before the sea's blue swallows it; looking out across it, more and more
-// of what it mirrors, by Fresnel's law: the dusk sky, and the ship or anything else
+// of what it mirrors, by Fresnel's law: the sky, and the ship or anything else
 // drawn over the water where a ray off the surface meets it. The sun lays a path of
 // glitter on it, smooth far off and breaking near the eye into points that flash and
 // are gone; the crests glow green between the eye and a low sun; foam where the hull, a
@@ -32,7 +32,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled;
 // The sea's own colours, which the water in her cells takes too (InnerWater): the deep
 // blue it scatters back up, the green of its shallows, and its foam. And the sun's
 // glints on it.
-uniform vec4 deep_colour : source_color = vec4(0.09, 0.27, 0.42, 1.0);
+uniform vec4 deep_colour : source_color = vec4(0.04, 0.16, 0.27, 1.0);
 uniform vec4 shallow_colour : source_color = vec4(0.1, 0.46, 0.53, 1.0);
 uniform vec4 foam_colour : source_color = vec4(0.97, 1.0, 0.99, 1.0);
 uniform vec4 glint_colour : source_color = vec4(1.0, 0.95, 0.82, 1.0);
@@ -99,9 +99,10 @@ uniform vec2 mirror_eye = vec2(0.5, 1.5);
 // How far up and down the screen the ripples draw a mirrored image out, as a share of
 // its height, and that much again for every ~7 metres the ray ran to meet it.
 uniform float mirror_blur = 0.004;
-// Metres over which the sea hazes into the horizon.
-uniform float haze_begin = 16.0;
-uniform float haze_end = 650.0;
+// Metres over which the sea hazes into the horizon: a clear afternoon's, so the open sea
+// keeps its blue out to the last few hundred metres.
+uniform float haze_begin = 40.0;
+uniform float haze_end = 1100.0;
 // Toward the sun (SeaAndSky sets it from the scene's light).
 uniform vec3 sun_direction = vec3(0.44, 0.53, 0.73);
 // The bow's churn (SeaAndSky): where, which way the stem runs (the ship's x on the

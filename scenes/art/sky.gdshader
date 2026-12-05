@@ -66,10 +66,10 @@ vec3 afternoon_sky(vec3 dir, vec3 sun, bool disc) {
 	if (dir.y > 0.0) {
 		// The ceiling seen along dir, flattened toward the horizon, where the haze thins
 		// the clouds out.
-		float fade = smoothstep(0.01, 0.16, dir.y);
+		float fade = smoothstep(0.0, 0.06, dir.y);
 		vec2 plane = dir.xz / (dir.y + 0.06);
-		vec2 at = plane * 0.4 + vec2(4.1, 1.3);
-		float cover = mix(0.5, 0.4, gloom);
+		vec2 at = plane * 0.26 + vec2(4.1, 1.3);
+		float cover = mix(0.52, 0.42, gloom);
 		float dense = cumulus(at, cover) * fade;
 		// The side toward the sun is lit: less cloud a step sunward means a lit top.
 		vec2 sunward = normalize(sun.xz + vec2(1e-5)) * 0.12;
