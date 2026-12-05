@@ -3,8 +3,8 @@
 // back from the screen and the depth buffer — what lies under the surface, bent as
 // light through a moving surface is and dimmed by the water it crosses on its way to
 // the eye, and what stands over it, mirrored where a ray off the surface meets it.
-// The compatibility renderer keeps the screen sRGB-encoded, so a colour read back is
-// made linear again before it is mixed.
+// The compatibility renderer (the browser's) keeps the screen sRGB-encoded, so a colour
+// read back there is made linear again before it is mixed; Forward+ keeps it linear.
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear, repeat_disable;
@@ -29,12 +29,16 @@ float water_fresnel(float facing) {
 
 // The screen's colour at [uv], linear.
 vec3 water_screen(vec2 uv) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	vec3 srgb = max(texture(screen_texture, uv).rgb, vec3(0.0));
 	return mix(
 		pow((srgb + vec3(0.055)) / 1.055, vec3(2.4)),
 		srgb / 12.92,
 		lessThan(srgb, vec3(0.04045))
 	);
+#else
+	return max(texture(screen_texture, uv).rgb, vec3(0.0));
+#endif
 }
 
 // Where the opaque scene drawn at [uv] stands, in view space ([inv_projection] the

@@ -62,8 +62,6 @@ const ARMS: Array[NodePath] = [^"JerseyArms", ^"JacketArms", ^"GreatcoatArms"]
 const ARMS_REACH := AABB(Vector3(-1.1, 0.45, -1.0), Vector3(2.2, 2.0, 2.0))
 const BODY := &"Sailor"
 const HEAD_BONE := &"head"
-## The outline's width on a seat's own arms, under the eye, in model units.
-const OWN_OUTLINE := 0.0035
 ## How much of their depth past the eye's near plane a seat's own arms are drawn at
 ## (brawler.gdshader): squashed this close, no wall the eye stands back from can come
 ## between it and the fists, though they still hide each other as they should.
@@ -385,7 +383,6 @@ func show_as_own_arms(
 	_feet_disc.visible = false
 	_charge.queue_free()
 	_charge = null
-	(_clothes.next_pass as ShaderMaterial).set_shader_parameter("width", OWN_OUTLINE)
 	for material: ShaderMaterial in [_clothes, _clothes.next_pass as ShaderMaterial]:
 		material.set_shader_parameter("eye_squash", OWN_DEPTH)
 		material.set_shader_parameter("eye_near", eye_near)

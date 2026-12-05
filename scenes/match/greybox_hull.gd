@@ -72,7 +72,6 @@ func _materials(layout: ShipLayout) -> Dictionary:
 		var material := ShaderMaterial.new()
 		material.shader = ShipArt.CUT_SHADER if is_finite(cut_above) else ShipArt.SHADER
 		material.set_shader_parameter("finish", finish)
-		material.set_shader_parameter("ink", ArtPalette.INK)
 		material.set_shader_parameter("bottom_colour", ArtPalette.HULL_BOTTOM)
 		material.set_shader_parameter("riband_colour", ArtPalette.RIBAND)
 		material.set_shader_parameter("boot_height", ShipArt.BOOT_ABOVE - layout.freeboard)

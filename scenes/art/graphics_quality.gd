@@ -14,7 +14,9 @@ enum Preset { LOW, MEDIUM, HIGH }
 ## Every preset's knobs, read nowhere else:
 ##   name, summary: what the settings screen calls it, and says it changes;
 ##   msaa: the 3D view's multisampling;
-##   glow: the dusk's bloom round the sun, the lamps and the foam;
+##   glow: the bloom round the sun, the lamps and the foam;
+##   ssao: the screen-space shade in corners and under things (Forward+ only);
+##   ssil: the screen-space light bounced off what is near (Forward+ only);
 ##   shadow_distance: metres from the eye the sun's shadows reach (the ship is 60 m);
 ##   shadow_splits: the sun's shadow map in one piece (1), or two, finer near the eye;
 ##   shadow_near: metres from the eye the finer piece of two reaches: past a few, its
@@ -42,6 +44,8 @@ const PRESETS := {
 		),
 		"msaa": Viewport.MSAA_DISABLED,
 		"glow": false,
+		"ssao": false,
+		"ssil": false,
 		"shadow_distance": 40.0,
 		"shadow_near": 3.0,
 		"shadow_splits": 1,
@@ -59,10 +63,12 @@ const PRESETS := {
 		(
 			"Sun shadows over the whole ship, the sea's fine detail to the middle"
 			+ " distance, the ship mirrored in the water, every lamp nearby, smoothed"
-			+ " edges and glow."
+			+ " edges, glow and shade in corners."
 		),
 		"msaa": Viewport.MSAA_2X,
 		"glow": true,
+		"ssao": true,
+		"ssil": false,
 		"shadow_distance": 60.0,
 		"shadow_near": 3.0,
 		"shadow_splits": 2,
@@ -79,11 +85,13 @@ const PRESETS := {
 		"summary":
 		(
 			"Sun shadows to 70 m, the sea's fine detail far out, the water mirroring"
-			+ " further, every lamp nearby, smoothed edges and glow: the look as tuned,"
-			+ " whatever it costs."
+			+ " further, every lamp nearby, smoothed edges, glow, shade in corners and light"
+			+ " bounced off what is near: the look as tuned, whatever it costs."
 		),
 		"msaa": Viewport.MSAA_2X,
 		"glow": true,
+		"ssao": true,
+		"ssil": true,
 		"shadow_distance": 70.0,
 		"shadow_near": 3.0,
 		"shadow_splits": 2,
@@ -106,6 +114,8 @@ const SCALE_MAX := 1.0
 var preset: Preset
 var msaa: Viewport.MSAA
 var glow: bool
+var ssao: bool
+var ssil: bool
 var shadow_distance: float
 var shadow_mode: DirectionalLight3D.ShadowMode
 ## The share of shadow_distance the finer piece of two covers (the sun's split_1).
@@ -125,6 +135,8 @@ static func of(chosen: int) -> GraphicsQuality:
 	var row: Dictionary = PRESETS[quality.preset]
 	quality.msaa = row["msaa"]
 	quality.glow = row["glow"]
+	quality.ssao = row["ssao"]
+	quality.ssil = row["ssil"]
 	quality.shadow_distance = row["shadow_distance"]
 	quality.shadow_mode = (
 		DirectionalLight3D.SHADOW_ORTHOGONAL

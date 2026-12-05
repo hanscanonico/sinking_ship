@@ -1040,7 +1040,6 @@ func _materials(layout: ShipLayout, bow: Vector4) -> Dictionary:
 		var material := ShaderMaterial.new()
 		material.shader = PieceClip.shader_for(span, cut, CUT_SHADER if cut else SHADER)
 		material.set_shader_parameter("finish", paint)
-		material.set_shader_parameter("ink", ArtPalette.INK)
 		material.set_shader_parameter("seam_colour", ArtPalette.DECK_SEAM)
 		material.set_shader_parameter("bottom_colour", ArtPalette.HULL_BOTTOM)
 		material.set_shader_parameter("riband_colour", ArtPalette.RIBAND)

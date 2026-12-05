@@ -91,7 +91,6 @@ func _init() -> void:
 	_rng.seed = 1912
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
-	material.set_shader_parameter("ink", ArtPalette.INK)
 	_meshes = [_plank(), _crate(), _chair(), _lifebelt()]
 	for index in CAP:
 		var piece := MeshInstance3D.new()
