@@ -76,6 +76,20 @@ register covers every asset. `assets/models/README.md` says how they are authore
 | `electric_winch_100/`, `electric_winch_188/`, `electric_winch_156/` and `electric_winch_231/` (each `.blend` and `.glb`) — an enclosed electric winch in four sizes: its casing on a bolted plinth, its warping ends' discs, barrel opening, covers and controller lid (320 triangles each, under 0.1 MB each) | Original work, modelled for this project (2026-11-06) | The project's own |
 | `docking_wheel/` — `.blend` and `.glb`: the docking bridge's steering standard: a cast casing on its plinth, a teak wheel on a brass hub in its after face, its rudder indicator on top (894 triangles, under 0.1 MB each) | Original work, modelled for this project (2026-11-06) | The project's own |
 
+### Scanned materials (`assets/textures/`)
+
+Photo-scanned PBR sets from Poly Haven, fetched 2026-12-05 as their 1K JPG `diff`, `nor_gl`
+and `arm` maps by `make textures` (`tools/fetch_textures.py`), which packs each into
+`NAME_detail.jpg` (the base colour's luminance about its mean: the paint's colour stays the
+palette's), `NAME_normal.jpg` and `NAME_orm.jpg` (as scanned). `ShipScans` says which finish
+each is laid over and how wide.
+
+| Set | Source | Author | License | Used on |
+|---|---|---|---|---|
+| `grain/` | [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) | Jenelle van Heerden | CC0 1.0 | The grain of her weather decks' planking and her holds' timber, 1.83 m to a tile, run fore and aft |
+| `paint/` | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel | CC0 1.0 | The wear, rust spots and streaks of the paint on her shell, deckhouses, funnels and engine-room steel, 1 m to a tile |
+| `matchboard/` | [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | CC0 1.0 | The tongue-and-groove boarding of her cabins' and corridors' walls, 1.8 m to a tile |
+
 ### The sailor (`assets/characters/sailor/`)
 
 Not third-party: original work made for this project, built in Blender 5.2.2 by

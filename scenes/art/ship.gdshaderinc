@@ -26,6 +26,20 @@ uniform float lamp_bounce = 0.15;
 uniform float flash = 0.0;
 uniform vec4 flash_colour : source_color = vec4(1.0, 0.2, 0.1, 1.0);
 uniform float flash_strength = 0.7;
+// The scanned material laid over the finish (ShipArt.SCANS, tools/fetch_textures.py): its
+// grain, wear and grime as a multiplier on the paint about its mean (twice the detail
+// map's texel), its normals and its occlusion and roughness — laid from each face's own
+// plane in ship space, scan_size metres to a tile, at real size, and turned a quarter
+// when scan_turn, so a wood's grain runs fore and aft on a deck. None while scan_strength
+// is 0.
+uniform sampler2D scan_detail : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scan_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scan_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float scan_size = 1.0;
+uniform float scan_strength = 0.0;
+uniform bool scan_turn = false;
+// How far the scan's normals tip the face's own.
+uniform float scan_bump = 0.6;
 
 // DECK: planks fore and aft, caulked seams, butts staggered plank to plank.
 uniform vec4 seam_colour : source_color = vec4(0.25, 0.17, 0.11, 1.0);
@@ -307,6 +321,31 @@ vec3 rough(vec3 base) {
 	return mix(colour, seam_colour.rgb * 0.55, seam * 0.9);
 }
 
+// The face's plane in ship space, by the axis its normal lies nearest: the scan's
+// coordinates on it, and the ship-space directions its texels' right and up run along,
+// a right-handed frame with the face's normal.
+vec2 scan_frame(out vec3 right, out vec3 up) {
+	vec3 n = abs(ship_normal);
+	vec3 facing;
+	if (n.y >= n.x && n.y >= n.z) {
+		facing = vec3(0.0, sign(ship_normal.y), 0.0);
+		right = vec3(1.0, 0.0, 0.0);
+	} else if (n.x >= n.z) {
+		facing = vec3(sign(ship_normal.x), 0.0, 0.0);
+		right = vec3(0.0, 0.0, -facing.x);
+	} else {
+		facing = vec3(0.0, 0.0, sign(ship_normal.z));
+		right = vec3(facing.z, 0.0, 0.0);
+	}
+	up = cross(facing, right);
+	if (scan_turn) {
+		vec3 was = right;
+		right = up;
+		up = -was;
+	}
+	return vec2(dot(ship_pos, right), -dot(ship_pos, up)) / scan_size;
+}
+
 void vertex() {
 	ship_pos = VERTEX;
 	ship_normal = NORMAL;
@@ -365,6 +404,19 @@ void fragment() {
 	SPECULAR = 0.5;
 	AO = mix(indoor_ambient, 1.0, outdoor);
 	AO_LIGHT_AFFECT = 0.0;
+	if (scan_strength > 0.0) {
+		vec3 right;
+		vec3 up;
+		vec2 at = scan_frame(right, up);
+		float grain = texture(scan_detail, at).r * 2.0;
+		vec3 orm = texture(scan_orm, at).rgb;
+		vec3 tip = texture(scan_normal, at).xyz * 2.0 - 1.0;
+		ALBEDO *= mix(1.0, grain, scan_strength);
+		AO *= mix(1.0, orm.r, scan_strength);
+		ROUGHNESS = clamp(mix(ROUGHNESS, orm.g, 0.5 * scan_strength), 0.05, 1.0);
+		vec3 bent = normalize(ship_normal + (right * tip.x + up * tip.y) * scan_bump * scan_strength);
+		NORMAL = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * bent);
+	}
 	ALBEDO = mix(ALBEDO, flash_colour.rgb, flash * flash_strength);
 	EMISSION = flash_colour.rgb * flash * flash_strength;
 	EMISSION += lap_colour.rgb * lap * 0.2;

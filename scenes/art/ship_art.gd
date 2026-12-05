@@ -1057,6 +1057,7 @@ func _materials(layout: ShipLayout, bow: Vector4) -> Dictionary:
 			material.set_shader_parameter("cut_above", cut_above)
 		if paint == ShipMesh.Finish.PLATE:
 			material.set_shader_parameter("foot_colour", ArtPalette.BULKHEAD_FOOT)
+		ShipScans.lay(material, paint)
 		materials[paint] = material
 	materials[ShipMesh.Finish.GLASS_IN] = _glass(false)
 	materials[ShipMesh.Finish.GLASS_OUT] = _glass(true)
