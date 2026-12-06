@@ -118,6 +118,13 @@ A prop placed a hundred times is parsed once.
 | `bath_lantern` | `LinerBath._lantern`, round each pendant of the Turkish bath | furniture | 376 |
 | `pool_ladder` | `LinerBath.pool`, over the swimming bath's rim at its aft end | furniture | 368 |
 | `electrolier` | `LinerDining._chandelier`, round each pendant of the first-class dining saloon | hero | 282 |
+| `porthole_inner` | `ShipFittings._pane`, every glazed porthole seen from inside her: its hinged port, the deadlight hooked up over it (the Unity port's, `tools/port_models.py`) | hero | 698 |
+| `porthole_outer` | `ShipFittings._pane`, every glazed porthole seen from outside her: its rim and the rigol over it (the Unity port's) | furniture | 394 |
+| `window_frame` | `ShipFittings._pane`, every window, both faces, drawn out to its glass (the Unity port's) | furniture | 392 |
+| `door_steel_leaf`, `door_steel_hinge` | `DoorFittings._leaf`, a weathertight steel door standing open against its wall, on the brackets of its hinges (the Unity port's) | hero, furniture | 1490, 198 |
+| `door_steel_bar`, `door_steel_corner`, `door_steel_sill` | `DoorFittings._steel`, a steel doorway's frame laid in short pieces round it, rounded at its head, and its threshold bar (the Unity port's) | wall decor | 42, 102, 16 |
+| `door_wood_leaf` | `DoorFittings._leaf`, a six-panelled door standing open against its wall, between two rooms people live in (the Unity port's) | hero | 674 |
+| `door_wood_casing`, `door_wood_block`, `door_wood_sill`, `door_wood_lining`, `door_wood_transom` | `DoorFittings._wooden` and `build`, a wooden doorway's casing, its corner blocks, brass threshold, the boards lining it through its wall and over a door lower than it (the Unity port's) | wall decor | 36, 60, 16, 12, 12 |
 | `sideboard_180`, `sideboard_64` | `LinerDining._sideboard` and `CabinDressing._sideboard`, by length (`CabinDressing.SIDEBOARDS`) | furniture | 288, 304 |
 | `dining_chair` | `PropArt`, a prop of its own: a chair at each quarter of a laid table, instanced by the hundred | wall decor | 144 |
 | `dining_table` | `PropArt`, a prop of its own: a laid table, round, with its four places, instanced | furniture | 400 |

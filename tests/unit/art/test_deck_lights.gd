@@ -212,3 +212,15 @@ func test_a_dimmed_light_keeps_the_glow_it_was_shown() -> void:
 			assert_eq(lights.glow_of(index), ShipLamp.EMERGENCY_GLOW, "as shown")
 			dimmed += 1
 	assert_gt(dimmed, 0, "some read a cell")
+
+
+func test_no_bulkhead_lamp_hangs_where_a_door_stands_open() -> void:
+	for ship: StringName in [&"freighter", &"ferry", &"steamer"]:
+		var lights := _lights(ship)
+		var space := ShipSpace.new(Fleet.layout(ship))
+		for index in lights.kinds.size():
+			if lights.kinds[index] != DeckLights.Kind.BULKHEAD:
+				continue
+			var at := lights.places[index].origin
+			var margin := DeckLights.BULKHEAD_PLATE.x * 0.5
+			assert_false(DoorFittings.leaf_over(space, at, margin), "%s: a lamp at %s" % [ship, at])

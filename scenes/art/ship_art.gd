@@ -955,7 +955,8 @@ func _blocker(mesh: ShipMesh, blocker: ShipBlocker, pieces: Dictionary, hull: Sh
 			mesh, area, blocker.bottom, top, paint, shown, shown & ShipMesh.SIDES, foot, blocker.top
 		)
 		if not is_nan(deck) and blocker.bottom - deck > DOOR_FROM and not side_rail:
-			DoorFrame.build(mesh, _space, blocker, deck)
+			if not DoorFittings.build(mesh, _space, blocker, deck):
+				DoorFrame.build(mesh, _space, blocker, deck)
 		if top < blocker.top:
 			# Where the deck laid on it stops short of its edge, it stands up to its top.
 			for bare: Rect2 in _space.uncovered(area, blocker.top):

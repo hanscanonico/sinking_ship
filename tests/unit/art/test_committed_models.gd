@@ -31,9 +31,9 @@ var _rules: BrawlRules = load("res://data/rules/brawl.tres")
 
 
 ## Every committed model: its budget class and the check of its box (a method taking
-## the model's box).
+## the model's box); her fittings' from FittingModels.
 func _rows() -> Dictionary:
-	return {
+	var rows := {
 		"lifeboat": ["lifeboat", _fills_the_lifeboat_s_box_from_the_middle_of_its_keel],
 		"davit": ["hero", _stands_its_head_where_the_falls_hang_from],
 		"wheel_stand": ["hero", _fills_the_wheel_stand_s_box_off_its_wall],
@@ -150,6 +150,8 @@ func _rows() -> Dictionary:
 		"growler_b": [WORLD, _stands_to_the_growler_measure],
 		"growler_c": [WORLD, _stands_to_the_growler_measure],
 	}
+	rows.merge(FittingModels.rows(self))
+	return rows
 
 
 ## Whether [param model]'s row puts it in the world class: no ship's prop.

@@ -318,8 +318,8 @@ func _doorway_lamp(lintel: ShipBlocker) -> void:
 ## power read at [param behind]: hung at [param over] where it hangs wholly over
 ## HEADROOM above all a body stands on near it and clear of the decks (DECK_NEAR), else
 ## a bulkhead lamp flat on the face at [param beside], or as far the door's other side
-## — where it stands clear of her glass, and a wall stands behind it when
-## [param on_a_wall].
+## — where it stands clear of her glass and of an open door, and a wall stands behind
+## it when [param on_a_wall].
 func _door_lamp(
 	over: Vector3, beside: Vector3, out: Vector3, deck: float, behind: Vector3, on_a_wall: bool
 ) -> void:
@@ -346,6 +346,9 @@ func _door_lamp(
 		if on_a_wall and not _space.walled(face, -out2, at.y, ShipSpace.WALL_MAX):
 			continue
 		if not _clear_of_panes(out, at, BULKHEAD_PLATE):
+			continue
+		# Nor where a door stands open against the wall (DoorFittings).
+		if DoorFittings.leaf_over(_space, at, BULKHEAD_PLATE.x):
 			continue
 		# Not where a body stands higher than the door's deck by it: a hatch's cover, a stair.
 		var by := Rect2(Vector2(at.x, at.z), Vector2.ZERO).grow(_reach)
