@@ -24,6 +24,11 @@ core/native_version.gd	DirAccess.open(folder)	native/src/*
 core/native_version.gd	FileAccess.get_file_as_bytes(folder.path_join(name))	native/src/*
 core/prop_kind.gd	ResourceLoader.exists(path)	data/props/*.tres
 core/prop_kind.gd	load(path)	data/props/*.tres
+scenes/art/figure.gd	ResourceLoader.exists(normal)	assets/characters/figures/textures/*
+scenes/art/figure.gd	load(base)	assets/characters/figures/textures/*
+scenes/art/figure.gd	load(file)	assets/characters/figures/*.glb
+scenes/art/figure.gd	load(look.file())	assets/characters/figures/*.glb
+scenes/art/figure.gd	load(normal)	assets/characters/figures/textures/*
 scenes/art/ship_model.gd	load(MODELS.path_join(name).path_join(name + ".glb"))	assets/models/*.glb
 scenes/art/ship_scans.gd	load(PATH % [set_name, set_name, kind])	assets/textures/*.jpg
 scenes/audio/audio_settings.gd	ResourceLoader.exists(path)	-
@@ -67,6 +72,7 @@ tests/unit/art/test_committed_models.gd	ResourceLoader.exists(MODELS.path_join(m
 tests/unit/art/test_committed_models.gd	load("res://data/ships".path_join(file))	data/ships/*
 tests/unit/art/test_deck_under.gd	load(ship)	data/ships/*.tres
 tests/unit/art/test_deck_works.gd	load("res://data/ships/%s.tres" % ship)	@ship
+tests/unit/art/test_figure.gd	ResourceLoader.exists(one.file())	assets/characters/figures/*.glb
 tests/unit/art/test_funnel_rest.gd	load(SHIPS + file)	data/ships/*.tres
 tests/unit/art/test_liner_boiler.gd	load("res://data/ships/%s.tres" % ship_name)	@ship
 tests/unit/art/test_room_dressing.gd	load("res://data/ships/%s.tres" % ship_name)	@ship

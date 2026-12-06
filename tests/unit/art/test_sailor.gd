@@ -84,13 +84,15 @@ func test_a_full_match_of_seats_keeps_to_its_triangle_budget() -> void:
 		brawler.setup(seat, SimFixtures.rules(), false)
 		var bodies := brawler.find_children("*", "MeshInstance3D", true, false)
 		var body: MeshInstance3D = brawler.find_child(Brawler.BODY, true, false)
+		# The sailor's own skeleton: the person drawn over it (#878) has its own pieces.
+		var sailor: Node = brawler.model_root().get_node("Rig/Skeleton3D")
 		var coat := Brawler.COATS[seat % Brawler.COATS.size()]
 		assert_eq(bodies.count(body), 1, "seat %d draws its outfit" % seat)
 		assert_eq(body.mesh, _outfit(coat).mesh, "seat %d wears its coat" % seat)
 		for other: Brawler.Coat in OUTFIT_TRIANGLES:
-			var dropped := brawler.find_child(String(Brawler.OUTFITS[other]), true, false)
+			var dropped := sailor.find_child(String(Brawler.OUTFITS[other]), true, false)
 			assert_null(dropped, "seat %d drops the %s" % [seat, Brawler.OUTFITS[other]])
-			var arms := brawler.find_child(String(Brawler.ARMS[other]), true, false)
+			var arms := sailor.find_child(String(Brawler.ARMS[other]), true, false)
 			assert_null(arms, "seat %d drops the %s" % [seat, Brawler.ARMS[other]])
 		total += _triangles(body.mesh)
 	assert_lte(total, MATCH_TRIANGLES)
@@ -149,27 +151,6 @@ func test_a_coats_cuff_is_closed_past_its_lining() -> void:
 				if hit != null:
 					met = minf(met, from.distance_to(hit))
 			assert_lt(met, CUFF_FLOOR, "%s: into its mouth %.2f round" % [Brawler.ARMS[coat], way])
-
-
-func test_a_seats_own_arms_are_its_coats_in_its_colour() -> void:
-	for seat in SEATS:
-		var brawler := Brawler.new()
-		add_child_autofree(brawler)
-		brawler.setup(seat, SimFixtures.rules(), false)
-		brawler.show_as_own_arms(
-			BrawlerAnimation.CLIPS, FirstPersonArms.POSES, FirstPersonArms.ELBOWS, 0.05
-		)
-		var coat := Brawler.COATS[seat % Brawler.COATS.size()]
-		var arms := Brawler.own_arms(coat)
-		var drawn := brawler.find_children("*", "MeshInstance3D", true, false).filter(
-			func(node: MeshInstance3D) -> bool: return node.visible and node.skin != null
-		)
-		assert_eq(drawn.size(), 1, "seat %d draws its arms alone" % seat)
-		var body: MeshInstance3D = drawn[0]
-		assert_eq(body.mesh, arms.mesh, "seat %d's arms are its %s's" % [seat, Brawler.ARMS[coat]])
-		var clothes := body.get_surface_override_material(0) as ShaderMaterial
-		assert_eq(clothes.get_shader_parameter("coat"), ArtPalette.seat_colour(seat))
-		arms.free()
 
 
 func test_every_outfit_stands_from_the_soles_to_the_crown() -> void:

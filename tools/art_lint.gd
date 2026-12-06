@@ -108,7 +108,7 @@ const RUNG_NEAR := 0.1
 const SEAT_TOLERANCE := 0.001
 const CRATE_TOLERANCE := 0.001
 const SOLE_TOLERANCE := 0.02
-const CREW_VERTICES := 9000
+const CREW_VERTICES := 26000  # a seat's person (#878): the heaviest draws some 24k
 ## A brawler's front: within STEADY_ACROSS of the middle, between the lowest and the
 ## highest of STEADY_ROWS and more than STEADY_FADE ahead of the spine, in model
 ## units, it rides the spine bones alone, in shares rising with height.
@@ -257,7 +257,7 @@ func _check_crew() -> void:
 		root.add_child(brawler)
 		brawler.setup(seat, rules, false)
 		var vertices := 0
-		for node: Node in brawler.find_children("*", "MeshInstance3D", true, false):
+		for node: Node in brawler.figure().meshes():
 			var mesh := (node as MeshInstance3D).mesh
 			for surface in mesh.get_surface_count():
 				var points: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
@@ -1034,10 +1034,10 @@ func _check_cargo(
 ## The lowest point of [param model]'s skinned mesh at rest, in its parent's units.
 func _sole(model: Node3D) -> float:
 	var lowest := INF
-	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := node as MeshInstance3D
+	for mesh_instance: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if mesh_instance.skin != null:
-			lowest = minf(lowest, mesh_instance.get_aabb().position.y)
+			var into := model.global_transform.affine_inverse() * mesh_instance.global_transform
+			lowest = minf(lowest, (into * mesh_instance.get_aabb()).position.y)
 	return lowest * model.scale.y
 
 

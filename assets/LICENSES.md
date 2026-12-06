@@ -90,6 +90,24 @@ each is laid over and how wide.
 | `paint/` | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel | CC0 1.0 | The wear, rust spots and streaks of the paint on her shell, deckhouses, funnels and engine-room steel, 1 m to a tile |
 | `matchboard/` | [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | CC0 1.0 | The tongue-and-groove boarding of her cabins' and corridors' walls, 1.8 m to a tile |
 
+### The people (`assets/characters/figures/`)
+
+Every seat is drawn as a person (`Figure`, #878). The seven bodies and what they wear are the
+Unity port's (`../sinking_ship_unity`, `Assets/Art/Figures`; its `Assets/Art/SOURCES.md`,
+*People*, holds each source's licence as read and what was made of it there), written here
+by `make figures`: each `NAME.blend` there exported to `NAME.glb` (`tools/figures/export_figure.py`:
+the rig and its meshes, no images, no actions) and their maps brought to 1K, 512 for a map
+with alpha (`tools/figures/figure_maps.py`). Nothing of them is Mixamo's, a store's or a
+generator's. Their moves are not the port's: the sailor's clips and poses move them
+(`Figure.follow`).
+
+| Files | Source | License |
+|---|---|---|
+| `person.glb`, `stout.glb`, `slight.glb`, `broad.glb` (four men, 95k triangles each with every outfit and head of hair, 4.0 MB each), `woman.glb`, `fuller.glb`, `slender.glb` (three women, 30k triangles, 1.4 MB each) — the bodies, rigs, faces, hair, clothes and shoes; and of `textures/`, the skins, eyes, brows, hair and clothes maps (`skin_*`, `eyes`, `brows`, `hair*`, `hand`, `jacket`, `suit`, `blouse`, `boots`, `shoes`) | MakeHuman's system assets, shaped and dressed with MPFB 2.0.18 by the Unity port: [makehuman_system_assets](http://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) ("This asset was explicitly released as CC0 in september 2020"); MPFB's output carries no licence of its own | CC0 1.0 |
+| The flat cap, braces, waistcoats, collars, ties, moustaches, a woman's walking skirt and hat, a bowler, and the clothes' maps written again about a grey (the port's `tools/figures/dress.py`, `tailor.py`, `textures.py`) | Original work of the Unity port, made from the assets above (2026-11-28 to 2026-12-02) | The project's own |
+| `textures/tweed_base.jpg`, `tweed_normal.jpg` — the wool of the caps, braces, waistcoats, skirts, hats and bowlers | Poly Haven [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone), 1K, its base colour as luminance | CC0 1.0 |
+| `textures/hands_glow.png` — where the hands are on a body's unwrap, for the flash and the heat | Original work of the Unity port (`HandsGlow.png`) | The project's own |
+
 ### The sailor (`assets/characters/sailor/`)
 
 Not third-party: original work made for this project, built in Blender 5.2.2 by

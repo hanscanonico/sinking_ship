@@ -1,9 +1,10 @@
 class_name Brawler
 extends Node3D
-## One seat, drawn: a steamer's passenger or hand, its coat in its seat's colour
-## under its seat's hat, over a soft disc at its feet. MatchView places and turns
-## it; it poses itself from the seat's two snapshot entries and reads nothing else
-## (D5).
+## One seat, drawn: a person of 1912 (Figure, #878), its coat, shirt or blouse in its
+## seat's colour, over a soft disc at its feet. MatchView places and turns it; it poses
+## itself from the seat's two snapshot entries and reads nothing else (D5). The sailor
+## (MODEL) is the puppet the figure follows: its clips and poses move the bones, and it
+## is not drawn.
 
 ## Every seat wears its own hat and coat, so each reads by its shape as well.
 enum Hat { CAP, SOUWESTER, BOATER, BARE, BOBBLE, TOP, PEAKED }
@@ -131,10 +132,6 @@ const MARK_STEP := 0.1
 const MARK_BANDS := 3
 
 static var _disc_texture: GradientTexture2D
-## The sailor's crown and the head bone's height at rest, in its units, and per
-## hat how high it stands over the soles as a share of the crown: read once.
-static var _sailor := Vector2.ZERO
-static var _headgear := {}
 ## Each hat's mesh, read from HAT_MODELS once.
 static var _hats: Array[Mesh] = []
 ## Each coat's own arms, their meshes and skins, read from MODEL once.
@@ -155,6 +152,7 @@ var _marker: MeshInstance3D
 var _marks: Array[MeshInstance3D] = []
 var _worn: Array[BonusKind] = []
 var _clothes: ShaderMaterial
+var _figure: Figure
 ## The clip for each move: the crew's, unless drawn as a seat's own arms.
 var _clips: Dictionary = BrawlerAnimation.CLIPS
 var _poses: BrawlerPose
@@ -225,6 +223,11 @@ func setup(seat_id: int, rules: BrawlRules, local: bool) -> void:
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_player.play(_clips[_move])
 	_poses = BrawlerPose.new(skeleton, BrawlerAnimation.POSES)
+	mesh.visible = false
+	_figure = Figure.new()
+	_figure.name = "Figure"
+	_model.add_child(_figure)
+	_figure.setup(seat)
 
 	var head := BoneAttachment3D.new()
 	head.bone_name = HEAD_BONE
@@ -234,7 +237,11 @@ func setup(seat_id: int, rules: BrawlRules, local: bool) -> void:
 	_hat_node.mesh = hat_mesh(HATS[outfit])
 	_hat_node.material_override = _clothes
 	head.add_child(_hat_node)
+	_hat_node.visible = false
 	_outlines = [_clothes.next_pass as ShaderMaterial]
+	for drawn: MeshInstance3D in _figure.meshes():
+		if not String(drawn.name).begins_with("Hair") and drawn.name != &"Moustache":
+			drawn.material_overlay = _outlines[0]
 
 	_charge = BrawlerCharge.new()
 	_charge.name = "Charge"
@@ -269,22 +276,10 @@ func setup(seat_id: int, rules: BrawlRules, local: bool) -> void:
 		_marker = arrow
 
 
-## How high [param seat]'s brawler stands, hat and all, at rest, in metres: the
-## rules' body height, or the top of a hat standing taller than the crown.
+## How high [param seat]'s brawler stands, hat and all, at rest, in metres: its
+## figure's crown or the top of its hat, the rules' body height for the tallest.
 static func headgear(seat: int, rules: BrawlRules) -> float:
-	var hat := HATS[seat % HATS.size()]
-	if not _headgear.has(hat):
-		if _sailor == Vector2.ZERO:
-			var model := MODEL.instantiate()
-			var skeleton: Skeleton3D = model.get_node("Rig/Skeleton3D")
-			var body: MeshInstance3D = skeleton.get_node(OUTFITS[Coat.JERSEY])
-			var crown := body.get_aabb().end.y
-			var head := skeleton.get_bone_global_rest(skeleton.find_bone(HEAD_BONE)).origin.y
-			_sailor = Vector2(crown, head)
-			model.free()
-		var top := hat_mesh(hat).get_aabb().end.y
-		_headgear[hat] = maxf(_sailor.y + top, _sailor.x) / _sailor.x
-	return rules.body_height * _headgear[hat]
+	return rules.body_height * Figure.headgear(seat)
 
 
 ## [param hat] as modelled, in the head bone's space.
@@ -370,10 +365,7 @@ func show_as_own_arms(
 	clips: Dictionary, poses: Dictionary, elbows: Array[Vector3], eye_near: float
 ) -> void:
 	_skeleton.get_node(NodePath(BODY)).free()
-	var arms := own_arms(COATS[seat % COATS.size()])
-	arms.name = BODY
-	arms.set_surface_override_material(0, _clothes)
-	_skeleton.add_child(arms)
+	_figure.show_arms_only()
 	_clips = clips
 	_poses = BrawlerPose.new(_skeleton, poses, elbows)
 	_squashes = false
@@ -386,6 +378,8 @@ func show_as_own_arms(
 	for material: ShaderMaterial in [_clothes, _clothes.next_pass as ShaderMaterial]:
 		material.set_shader_parameter("eye_squash", OWN_DEPTH)
 		material.set_shader_parameter("eye_near", eye_near)
+	_figure.paint(&"eye_squash", OWN_DEPTH)
+	_figure.paint(&"eye_near", eye_near)
 	for node: Node in find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -416,6 +410,11 @@ static func keep_apart(bodies: Array[Brawler], eye_seat: int) -> void:
 ## The node the sailor hangs from: its origin is the drawn feet.
 func model_root() -> Node3D:
 	return _model
+
+
+## The person the brawler is drawn as.
+func figure() -> Figure:
+	return _figure
 
 
 ## Poses the brawler for the display moment [param alpha] of the way from
@@ -458,6 +457,7 @@ func show_state(then: Dictionary, now: Dictionary, alpha: float, crawling := fal
 	if shoving != _shoving:
 		_shoving = shoving
 		_colour_disc()
+	_figure.follow(_skeleton, _move == BrawlerAnimation.Move.SWIM)
 
 
 ## Reaches the hands to either side of a ring carried at [param ring] — its middle, its
@@ -470,6 +470,7 @@ func carry(ring: Transform3D, radius: float) -> void:
 	for arm in BrawlerPose.ARM_LIMBS:
 		var side := left if arm == 0 else -left
 		_poses.reach_arm(arm, to_skeleton * (ring.origin + side))
+	_figure.follow(_skeleton, _move == BrawlerAnimation.Move.SWIM)
 
 
 ## Lays the disc on ground whose up is [param normal], in the space the brawler is
@@ -507,6 +508,7 @@ func _show_hands(move: BrawlerAnimation.Move) -> void:
 	if glow != _glow:
 		_glow = glow
 		_clothes.set_shader_parameter("flash", glow)
+		_figure.paint(&"flash", glow)
 
 
 ## Lights the body's edge, its outline, its forearms and the disc at its feet as a
@@ -534,6 +536,7 @@ func _show_heat(move: BrawlerAnimation.Move, fill: float, now: Dictionary, speed
 		return
 	_heat = heat
 	_clothes.set_shader_parameter("heat", heat)
+	_figure.paint(&"heat", heat)
 	var edge := ArtPalette.INK.lerp(ArtPalette.CHARGE, minf(heat / WINDUP_HEAT, 1.0))
 	for outline: ShaderMaterial in _outlines:
 		outline.set_shader_parameter("ink", edge)
@@ -577,6 +580,7 @@ func _keep_hands_off(other: Brawler) -> void:
 		)
 		if landing < 1.0:
 			_poses.reach_arm(arm, to_world.affine_inverse() * shoulder.lerp(wrist, landing))
+	_figure.follow(_skeleton, _move == BrawlerAnimation.Move.SWIM)
 
 
 ## How far ahead of the middle of the body, along [param toward], its wrists reach.

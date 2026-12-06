@@ -307,18 +307,17 @@ func _assert_apart(boxes: Array[Rect2], lifts: PackedFloat32Array) -> void:
 	assert_eq(overlaps, 0, "%s lifted by %s" % [boxes, lifts])
 
 
-## A plate floats over the brawler's own hat: a top hat or a bobble stands taller
-## than the crown, a cap does not.
+## A plate floats over the person's own hat (#878): never under the crown of their
+## height, and a hat's crown above a bare head's.
 func test_a_plate_stands_over_the_hat() -> void:
 	var rules := SimFixtures.rules()
-	for seat in Brawler.HATS.size():
+	for seat in 16:
+		var look := FigureLook.new(seat)
+		var crown := rules.body_height * look.height
 		var top := Brawler.headgear(seat, rules)
-		assert_gte(top, rules.body_height, "never under the crown")
-		match Brawler.HATS[seat]:
-			Brawler.Hat.TOP:
-				assert_gt(top, rules.body_height + 0.12, "a top hat stands tall")
-			Brawler.Hat.CAP:
-				assert_almost_eq(top, rules.body_height, 0.01, "a cap sits on the crown")
+		assert_gte(top, crown - 0.002, "seat %d: never under the crown" % seat)
+		if look.wears("Hat") or look.wears("Bowler"):
+			assert_gt(top, crown + 0.04, "seat %d: a hat stands over the head" % seat)
 
 
 ## The prompt under the crosshair (#273) names what a Grab press would take — as the sim

@@ -31,7 +31,7 @@ func test_a_held_shove_heats_the_body_to_a_peak_at_a_full_charge() -> void:
 	add_child_autofree(body)
 	body.setup(SEAT, sim.config.rules, false)
 	var clothes := _clothes(body)
-	var coat: Color = clothes.get_shader_parameter("coat")
+	var coat: Color = clothes.get_shader_parameter("tint")
 	var sparks: BrawlerCharge = body.find_child("Charge", true, false)
 	var then := _entry(sim)
 	body.show_state(then, then, 1.0)
@@ -56,7 +56,7 @@ func test_a_held_shove_heats_the_body_to_a_peak_at_a_full_charge() -> void:
 				assert_gt(heat, Brawler.WINDUP_HEAT - 0.0001)
 		seen[now["action"]] = true
 		last = heat
-		assert_eq(clothes.get_shader_parameter("coat"), coat, "the coat keeps the seat's colour")
+		assert_eq(clothes.get_shader_parameter("tint"), coat, "the coat keeps the seat's colour")
 	assert_true(seen.has(PlayerState.Action.CHARGE), "the hold became a charge")
 	assert_eq(last, 1.0, "full: the peak")
 	var edge: Color = _outline(body).get_shader_parameter("ink")
@@ -94,28 +94,32 @@ func test_your_own_arms_draw_ahead_of_the_wall_they_reach_past() -> void:
 	own.show_as_own_arms(
 		BrawlerAnimation.CLIPS, FirstPersonArms.POSES, FirstPersonArms.ELBOWS, EYE_NEAR
 	)
-	for material: ShaderMaterial in [_clothes(own), _outline(own)]:
-		assert_eq(material.get_shader_parameter("eye_squash"), Brawler.OWN_DEPTH)
-		assert_eq(material.get_shader_parameter("eye_near"), EYE_NEAR)
-	for material: ShaderMaterial in [_clothes(crew), _outline(crew)]:
-		assert_ne(
-			material.get_shader_parameter("eye_squash"),
-			Brawler.OWN_DEPTH,
-			"the crew stand in the world"
-		)
+	for mesh: MeshInstance3D in own.figure().meshes():
+		var material := mesh.get_surface_override_material(0) as ShaderMaterial
+		assert_eq(material.get_shader_parameter("eye_squash"), Brawler.OWN_DEPTH, mesh.name)
+		assert_eq(material.get_shader_parameter("eye_near"), EYE_NEAR, mesh.name)
+	assert_ne(
+		_clothes(crew).get_shader_parameter("eye_squash"),
+		Brawler.OWN_DEPTH,
+		"the crew stand in the world"
+	)
 
 
 func _entry(sim: MatchSim) -> Dictionary:
 	return sim.snapshot()["seats"][0]
 
 
+## What [param body] is drawn in (#878): its person's skin, painted as every piece of it.
 func _clothes(body: Brawler) -> ShaderMaterial:
-	var sailor: MeshInstance3D = body.find_child("Sailor", true, false)
-	return sailor.get_surface_override_material(0)
+	return body.figure().meshes()[0].get_surface_override_material(0)
 
 
+## The outline drawn over [param body]'s person: one for all its outlined pieces.
 func _outline(body: Brawler) -> ShaderMaterial:
-	return _clothes(body).next_pass
+	for mesh: MeshInstance3D in body.figure().meshes():
+		if mesh.material_overlay != null:
+			return mesh.material_overlay
+	return null
 
 
 ## The heat [param body] shows: its shader's default, 0, until first set.
