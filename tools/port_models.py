@@ -40,6 +40,23 @@ PORTED = {
     "porthole_inner": ("ports", "porthole_inner", {"Brass": "brass", "Dark": "glass_in"}, 0.4),
     "porthole_outer": ("ports", "porthole_outer", {"Brass": "brass", "Dark": "glass_out", "Iron": "dark"}, 0.52),
     "window_frame": ("ports", "window_frame", {"Brass": "brass", "Dark": "glass_in"}, 0.43),
+    # A doorway's door (DoorFittings), every part made for a doorway 1.1 m wide and 2.1 m
+    # high: a steel weathertight door's leaf, the bracket its hinge pin turns in, a piece
+    # of its frame's straight run and its rounded corner, and its threshold bar; a
+    # panelled wooden door's leaf, a piece of its casing, the block where two casings
+    # meet, its brass threshold, the board lining the doorway through its wall and the
+    # board filling the doorway over a door.
+    "door_steel_leaf": ("doors", "steel_leaf", {"Brass": "brass", "Dark": "dark", "Iron": "dark", "White": "white"}, 0.25),
+    "door_steel_hinge": ("doors", "steel_hinge", {"Iron": "dark"}, 0.35),
+    "door_steel_bar": ("doors", "steel_frame_bar", {"White": "white"}, 1.0),
+    "door_steel_corner": ("doors", "steel_frame_corner", {"White": "white"}, 0.4),
+    "door_steel_sill": ("doors", "steel_sill", {"Iron": "dark"}, 1.0),
+    "door_wood_leaf": ("doors", "wood_leaf", {"Brass": "brass", "Wood": "teak"}, 0.35),
+    "door_wood_casing": ("doors", "wood_frame_bar", {"Wood": "teak"}, 1.0),
+    "door_wood_block": ("doors", "wood_frame_block", {"Wood": "teak"}, 0.35),
+    "door_wood_sill": ("doors", "wood_sill", {"Brass": "brass"}, 1.0),
+    "door_wood_lining": ("doors", "wood_lining", {"Wood": "teak"}, 1.0),
+    "door_wood_transom": ("doors", "wood_transom", {"Wood": "teak"}, 1.0),
 }
 
 

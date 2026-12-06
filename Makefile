@@ -753,7 +753,7 @@ models:
 # ../sinking_ship_unity by default) through tools/port_models.py, with Blender headless,
 # into assets/models/NAME/NAME.blend for every part its table names; then `make models`
 # exports them. Not part of verify, as for models.
-PORTED_FAMILIES := ports
+PORTED_FAMILIES := ports doors
 port-models:
 	$(call require-blender)
 	@set -o pipefail; for family in $(PORTED_FAMILIES); do 		"$(BLENDER)" --background --factory-startup 		"$(PORT)/Assets/Art/Models/$$family/Source~/$$family.blend" --python-exit-code 1 		--python tools/port_models.py -- "$(CURDIR)/assets/models" | { grep '^port_models' || true; } 		|| exit 1; done
