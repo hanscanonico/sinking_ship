@@ -1,6 +1,6 @@
 // A figure's surface (#878, Figure): its map under its slot's tint, as the Unity port
 // draws them (FigureLook.tint), lit physically; the seat's effects over it — the hands'
-// flash and a coming shove's heat, as brawler.gdshader drew them on the sailor — and, on a
+// flash and a coming shove's heat — and, on a
 // seat's own arms, the squash toward the eye and the cut to the arms alone.
 
 uniform sampler2D albedo_map : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -18,13 +18,13 @@ uniform float flash = 0.0;
 uniform vec3 heat_colour : source_color = vec3(1.0, 0.42, 0.08);
 uniform vec3 heat_core : source_color = vec3(1.0, 0.94, 0.76);
 uniform float heat = 0.0;
-// On a seat's own arms (FirstPersonArms), as brawler.gdshader: squashed toward the eye past
+// On a seat's own arms (FirstPersonArms): squashed toward the eye past
 // its near plane, and only what the export marked the arms' (UV2.x, export_figure.py).
 uniform float eye_squash = 1.0;
 uniform float eye_near = 0.05;
 uniform bool arms_only = false;
 
-// The heat's rim and its beat, as brawler.gdshader's.
+// The heat's rim and its beat.
 const float RIM_POWER = 2.5;
 const float RIM_GLOW = 2.2;
 const float BEAT_SLOW = 9.0;

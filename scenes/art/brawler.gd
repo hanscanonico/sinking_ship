@@ -6,75 +6,18 @@ extends Node3D
 ## (MODEL) is the puppet the figure follows: its clips and poses move the bones, and it
 ## is not drawn.
 
-## Every seat wears its own hat and coat, so each reads by its shape as well.
-enum Hat { CAP, SOUWESTER, BOATER, BARE, BOBBLE, TOP, PEAKED }
-enum Coat { JERSEY, JACKET, GREATCOAT }
-enum Whiskers { NONE, MOUSTACHE, BEARD }
-
 const MODEL := preload("res://assets/characters/sailor/sailor.glb")
-## Every hat, modelled in the head bone's space (assets/characters/sailor/gen_hats.py),
-## by name in Hat's order: a seat wears the one its hat names, on HEAD_BONE.
-const HAT_MODELS := preload("res://assets/characters/sailor/hats.glb")
-const HAT_MESHES: Array[NodePath] = [
-	^"Cap", ^"Souwester", ^"Boater", ^"Bare", ^"Bobble", ^"Top", ^"Peaked"
-]
-const CLOTHES := preload("res://scenes/art/brawler.gdshader")
 const OUTLINE := preload("res://scenes/art/outline.gdshader")
-## Per seat, eight apart: a hand, an oilskin, a passenger, a steward, a sailor, a
-## gentleman, a mate, a skipper.
-const HATS: Array[Hat] = [
-	Hat.CAP, Hat.SOUWESTER, Hat.BOATER, Hat.BARE, Hat.BOBBLE, Hat.TOP, Hat.PEAKED, Hat.BARE
-]
-const COATS: Array[Coat] = [
-	Coat.JERSEY,
-	Coat.GREATCOAT,
-	Coat.JACKET,
-	Coat.JACKET,
-	Coat.JERSEY,
-	Coat.GREATCOAT,
-	Coat.JACKET,
-	Coat.GREATCOAT,
-]
-const WHISKERS: Array[Whiskers] = [
-	Whiskers.NONE,
-	Whiskers.NONE,
-	Whiskers.MOUSTACHE,
-	Whiskers.NONE,
-	Whiskers.BEARD,
-	Whiskers.MOUSTACHE,
-	Whiskers.NONE,
-	Whiskers.BEARD,
-]
-## Indices into ArtPalette.HAIR and ArtPalette.TROUSERS.
-const HAIR: Array[int] = [0, 0, 0, 1, 3, 1, 3, 2]
-const TROUSERS: Array[int] = [1, 0, 3, 0, 2, 3, 0, 1]
 ## The sailor is authored facing +z; a seat faces +x.
 const MODEL_TURN := PI * 0.5
-## Each coat's outfit, the sailor dressed in it under its skeleton
-## (assets/characters/sailor): a seat keeps the one it wears, named BODY, and drops
-## the others. And the bone its hat rides.
-const OUTFITS: Array[NodePath] = [^"Jersey", ^"Jacket", ^"Greatcoat"]
-## Each coat's own arms, modelled apart on the same skeleton and finer, for the seat
-## that looks out over them (FirstPersonArms): every body drops them, and a seat's
-## own arms draw its coat's in place of its body.
-const ARMS: Array[NodePath] = [^"JerseyArms", ^"JacketArms", ^"GreatcoatArms"]
-## Everywhere the arms reach from the shoulders, in model units: modelled out level,
-## their own box at rest would cull them once they drop under the eye.
-const ARMS_REACH := AABB(Vector3(-1.1, 0.45, -1.0), Vector3(2.2, 2.0, 2.0))
-const BODY := &"Sailor"
-const HEAD_BONE := &"head"
 ## How much of their depth past the eye's near plane a seat's own arms are drawn at
-## (brawler.gdshader): squashed this close, no wall the eye stands back from can come
+## (figure.gdshaderinc): squashed this close, no wall the eye stands back from can come
 ## between it and the fists, though they still hide each other as they should.
 const OWN_DEPTH := 0.05
 ## The disc sits just off the feet so it never fights the deck.
 const FEET_LIFT := 0.03
 const DISC_ALPHA := 0.4
 const DISC_SHOVING_ALPHA := 0.55
-## How low each coat's skirt hangs, in model units, as gen_sailor.py hangs it: the
-## clothes shader shades the legs under it.
-const SKIRT_HEMS := {Coat.JACKET: 0.78, Coat.GREATCOAT: 0.45}
-const SKIRT_WAIST_HEIGHT := 1.0
 ## The hands' glow: held through a wind-up, building through a charge, full as
 ## the shove lands and fading over FLASH_FADE after.
 const WINDUP_GLOW := 0.8
@@ -84,7 +27,7 @@ const FLASH_FADE := 0.15
 ## A seat's own hands glow this much of that, under its eye: enough to feel the
 ## shove land, not so much that the hands wash out to a blank shape.
 const OWN_GLOW := 0.5
-## A shove coming, as its heat (brawler.gdshader): a wind-up's — enough to read
+## A shove coming, as its heat (figure.gdshaderinc): a wind-up's — enough to read
 ## across a deck — rising through a charge to 1 when it is full, and cooling over
 ## FLASH_FADE once the shove has landed. Its outline turns from ink to the heat's
 ## colour by a wind-up's heat — a saturated ember that holds against a sunlit deck as
@@ -132,11 +75,6 @@ const MARK_STEP := 0.1
 const MARK_BANDS := 3
 
 static var _disc_texture: GradientTexture2D
-## Each hat's mesh, read from HAT_MODELS once.
-static var _hats: Array[Mesh] = []
-## Each coat's own arms, their meshes and skins, read from MODEL once.
-static var _arm_meshes: Array[Mesh] = []
-static var _arm_skins: Array[Skin] = []
 
 var seat: int
 var _player: AnimationPlayer
@@ -144,20 +82,18 @@ var _skeleton: Skeleton3D
 var _model: Node3D
 var _colour: Color
 var _feet_disc: MeshInstance3D
-var _hat_node: MeshInstance3D
 ## The marker over the local seat, or null on any other.
 var _marker: MeshInstance3D
 ## The bands of the bonuses' marks (wear_bonuses), each made as the first is worn there, and
 ## the kinds they are the marks of, one per kind worn.
 var _marks: Array[MeshInstance3D] = []
 var _worn: Array[BonusKind] = []
-var _clothes: ShaderMaterial
 var _figure: Figure
 ## The clip for each move: the crew's, unless drawn as a seat's own arms.
 var _clips: Dictionary = BrawlerAnimation.CLIPS
 var _poses: BrawlerPose
 var _feet_material: StandardMaterial3D
-## The outline of the body and its hat, which a shove coming lights.
+## The outline of the body, which a shove coming lights.
 var _outlines: Array[ShaderMaterial] = []
 ## A charge's sparks and speed lines, on the chest; null on a seat's own arms.
 var _charge: BrawlerCharge
@@ -201,52 +137,33 @@ func setup(seat_id: int, rules: BrawlRules, local: bool) -> void:
 	_charge_from = Ticks.from_seconds(rules.charge_threshold)
 	_charge_full = Ticks.from_seconds(rules.charge_full)
 	_charge_walk = rules.charge_walk
-	var outfit := seat % HATS.size()
 	_model = MODEL.instantiate()
 	_model.name = "Model"
 	add_child(_model)
-	var skeleton: Skeleton3D = _model.get_node("Rig/Skeleton3D")
-	_skeleton = skeleton
-	var mesh: MeshInstance3D = skeleton.get_node(OUTFITS[COATS[outfit]])
-	for coat in OUTFITS.size():
-		if coat != COATS[outfit]:
-			skeleton.get_node(OUTFITS[coat]).free()
-		skeleton.get_node(ARMS[coat]).free()
-	mesh.name = BODY
-	var crown := mesh.get_aabb().end.y
-	_rest_scale = Vector3.ONE * (rules.body_height / crown)
+	_skeleton = _model.get_node("Rig/Skeleton3D")
+	for puppet: Node in _skeleton.find_children("*", "MeshInstance3D", false, false):
+		puppet.free()
+	_rest_scale = Vector3.ONE * (rules.body_height / Figure.SAILOR_CROWN)
 	_model.scale = _rest_scale
 	_model.rotation.y = MODEL_TURN
-	_clothes = _dress(outfit)
-	mesh.set_surface_override_material(0, _clothes)
 	_player = _model.get_node("AnimationPlayer")
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_player.play(_clips[_move])
-	_poses = BrawlerPose.new(skeleton, BrawlerAnimation.POSES)
-	mesh.visible = false
+	_poses = BrawlerPose.new(_skeleton, BrawlerAnimation.POSES)
 	_figure = Figure.new()
 	_figure.name = "Figure"
 	_model.add_child(_figure)
 	_figure.setup(seat)
 
-	var head := BoneAttachment3D.new()
-	head.bone_name = HEAD_BONE
-	skeleton.add_child(head)
-	_hat_node = MeshInstance3D.new()
-	_hat_node.name = "Hat"
-	_hat_node.mesh = hat_mesh(HATS[outfit])
-	_hat_node.material_override = _clothes
-	head.add_child(_hat_node)
-	_hat_node.visible = false
-	_outlines = [_clothes.next_pass as ShaderMaterial]
+	_outlines = [_outline()]
 	for drawn: MeshInstance3D in _figure.meshes():
 		if not String(drawn.name).begins_with("Hair") and drawn.name != &"Moustache":
 			drawn.material_overlay = _outlines[0]
 
 	_charge = BrawlerCharge.new()
 	_charge.name = "Charge"
-	_charge.setup(skeleton)
-	skeleton.add_child(_charge)
+	_charge.setup(_skeleton)
+	_skeleton.add_child(_charge)
 
 	if _disc_texture == null:
 		_disc_texture = _soft_disc()
@@ -280,33 +197,6 @@ func setup(seat_id: int, rules: BrawlRules, local: bool) -> void:
 ## figure's crown or the top of its hat, the rules' body height for the tallest.
 static func headgear(seat: int, rules: BrawlRules) -> float:
 	return rules.body_height * Figure.headgear(seat)
-
-
-## [param hat] as modelled, in the head bone's space.
-static func hat_mesh(hat: Hat) -> Mesh:
-	if _hats.is_empty():
-		var hats := HAT_MODELS.instantiate()
-		for path: NodePath in HAT_MESHES:
-			_hats.append((hats.get_node(path) as MeshInstance3D).mesh)
-		hats.free()
-	return _hats[hat]
-
-
-## [param coat]'s own arms, as modelled, to hang under a skeleton.
-static func own_arms(coat: Coat) -> MeshInstance3D:
-	if _arm_meshes.is_empty():
-		var model := MODEL.instantiate()
-		for path: NodePath in ARMS:
-			var modelled: MeshInstance3D = model.get_node("Rig/Skeleton3D").get_node(path)
-			_arm_meshes.append(modelled.mesh)
-			_arm_skins.append(modelled.skin)
-		model.free()
-	var arms := MeshInstance3D.new()
-	arms.mesh = _arm_meshes[coat]
-	arms.skin = _arm_skins[coat]
-	arms.skeleton = ^".."
-	arms.custom_aabb = ARMS_REACH
-	return arms
 
 
 ## Shows the marker overhead, on the local seat, or hides it.
@@ -355,8 +245,8 @@ func _band(index: int) -> MeshInstance3D:
 	return mark
 
 
-## Draws only what a seat sees of itself (FirstPersonArms): its coat's own arms in
-## place of its body, no hat, no disc at its feet, no sparks, no shadow, no hit-stop
+## Draws only what a seat sees of itself (FirstPersonArms): its person's arms alone,
+## no disc at its feet, no sparks, no shadow, no hit-stop
 ## squash or hold, a dimmer glow, a finer outline, and [param clips] and
 ## [param poses] (as BrawlerAnimation.POSES, the elbows bending as [param elbows]
 ## has) for its moves, drawn ahead of the world a camera whose near plane is
@@ -364,20 +254,18 @@ func _band(index: int) -> MeshInstance3D:
 func show_as_own_arms(
 	clips: Dictionary, poses: Dictionary, elbows: Array[Vector3], eye_near: float
 ) -> void:
-	_skeleton.get_node(NodePath(BODY)).free()
 	_figure.show_arms_only()
 	_clips = clips
 	_poses = BrawlerPose.new(_skeleton, poses, elbows)
 	_squashes = false
 	_freezes = false
 	_glow_scale = OWN_GLOW
-	_hat_node.visible = false
 	_feet_disc.visible = false
 	_charge.queue_free()
 	_charge = null
-	for material: ShaderMaterial in [_clothes, _clothes.next_pass as ShaderMaterial]:
-		material.set_shader_parameter("eye_squash", OWN_DEPTH)
-		material.set_shader_parameter("eye_near", eye_near)
+	for outline: ShaderMaterial in _outlines:
+		outline.set_shader_parameter("eye_squash", OWN_DEPTH)
+		outline.set_shader_parameter("eye_near", eye_near)
 	_figure.paint(&"eye_squash", OWN_DEPTH)
 	_figure.paint(&"eye_near", eye_near)
 	for node: Node in find_children("*", "GeometryInstance3D", true, false):
@@ -507,7 +395,6 @@ func _show_hands(move: BrawlerAnimation.Move) -> void:
 	glow *= _glow_scale
 	if glow != _glow:
 		_glow = glow
-		_clothes.set_shader_parameter("flash", glow)
 		_figure.paint(&"flash", glow)
 
 
@@ -535,7 +422,6 @@ func _show_heat(move: BrawlerAnimation.Move, fill: float, now: Dictionary, speed
 	if heat == _heat:
 		return
 	_heat = heat
-	_clothes.set_shader_parameter("heat", heat)
 	_figure.paint(&"heat", heat)
 	var edge := ArtPalette.INK.lerp(ArtPalette.CHARGE, minf(heat / WINDUP_HEAT, 1.0))
 	for outline: ShaderMaterial in _outlines:
@@ -618,29 +504,6 @@ static func _landing(
 ## Whether a wrist [param height] over a body's feet is in the band a clinch meets.
 static func _in_clinch_band(height: float) -> bool:
 	return height >= CLINCH_LOW and height <= CLINCH_HIGH
-
-
-## The clothes for outfit [param outfit], its coat in the seat's colour.
-func _dress(outfit: int) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = CLOTHES
-	material.set_shader_parameter("coat", _colour)
-	material.set_shader_parameter("trousers", ArtPalette.TROUSERS[TROUSERS[outfit]])
-	material.set_shader_parameter("skin", ArtPalette.SKIN)
-	material.set_shader_parameter("hair", ArtPalette.HAIR[HAIR[outfit]])
-	material.set_shader_parameter("shirt", ArtPalette.SHIRT)
-	material.set_shader_parameter("straw", ArtPalette.STRAW)
-	material.set_shader_parameter("leather", ArtPalette.LEATHER)
-	material.set_shader_parameter("ink", ArtPalette.INK)
-	material.set_shader_parameter("trim", ArtPalette.BRASS)
-	material.set_shader_parameter("garment", COATS[outfit])
-	material.set_shader_parameter("skirt_hem", SKIRT_HEMS.get(COATS[outfit], SKIRT_WAIST_HEIGHT))
-	material.set_shader_parameter("whiskers", WHISKERS[outfit])
-	material.set_shader_parameter("flash_colour", ArtPalette.HAND_FLASH)
-	material.set_shader_parameter("heat_colour", ArtPalette.CHARGE)
-	material.set_shader_parameter("heat_core", ArtPalette.CHARGE_CORE)
-	material.next_pass = _outline()
-	return material
 
 
 func _outline() -> ShaderMaterial:

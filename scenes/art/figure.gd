@@ -93,6 +93,9 @@ const CURLED := {
 const CURL := 0.6
 ## The bones that move as well as turn: the root and the hips.
 const MOVED: Array[StringName] = [&"Root", &"pelvis"]
+## What a body wears on its feet, and its feet: the lowest of them it wears stands on
+## the floor.
+const SOLES: Array[String] = ["Body", "Boots", "Shoes"]
 ## The sailor's crown at rest, in its model's units (Brawler.MODEL).
 const SAILOR_CROWN := 1.83
 
@@ -128,6 +131,9 @@ func setup(seat: int) -> void:
 	model.name = "Model"
 	add_child(model)
 	_skeleton = model.get_node(SKELETON)
+	# Its soles on the floor: the lowest of what it wears on its feet (SOLES) — a
+	# MakeHuman boot's heel reaches a little under its origin, a shoe's less.
+	var sole := 0.0
 	for child: Node in _skeleton.get_children():
 		var mesh := child as MeshInstance3D
 		if mesh == null:
@@ -135,12 +141,13 @@ func setup(seat: int) -> void:
 		if not look.wears(String(mesh.name)):
 			mesh.free()
 			continue
+		if String(mesh.name) in SOLES:
+			sole = minf(sole, mesh.get_aabb().position.y)
 		_dress(mesh)
 	var crowns := _crowns_of(look)
 	scale = Vector3.ONE * (SAILOR_CROWN / crowns["crown"] * look.height)
 	_ratio = 1.0 / scale.x
-	# Its soles on the floor: a MakeHuman boot's heel reaches a little under its origin.
-	position.y = -crowns["sole"] * scale.y
+	position.y = -sole * scale.y
 
 
 ## How tall [param seat]'s figure stands, hat and all, as a share of the sim's body.
@@ -347,8 +354,7 @@ func _dress(mesh: MeshInstance3D) -> void:
 					mesh.set_blend_shape_value(index, look.face(shape))
 
 
-## [param seen]'s body's crown, the top of each of its hats and its lowest sole, at rest,
-## read once.
+## [param seen]'s body's crown and the top of each of its hats, at rest, read once.
 static func _crowns_of(seen: FigureLook) -> Dictionary:
 	var file := seen.file()
 	if not _crowns.has(file):
@@ -359,10 +365,6 @@ static func _crowns_of(seen: FigureLook) -> Dictionary:
 			if child is MeshInstance3D:
 				tops[String(child.name)] = (child as MeshInstance3D).get_aabb().end.y
 		tops["crown"] = tops["Body"]
-		tops["sole"] = 0.0
-		for child: Node in skeleton.get_children():
-			if child is MeshInstance3D and child.name in ["Body", "Boots", "Shoes"]:
-				tops["sole"] = minf(tops["sole"], (child as MeshInstance3D).get_aabb().position.y)
 		_crowns[file] = tops
 		model.free()
 	return _crowns[file]

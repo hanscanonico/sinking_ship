@@ -7,18 +7,18 @@ extends SceneTree
 ##   godot --path . -s res://tools/crew_gallery.gd -- --capture=PATH [--view=crew|arms|hats]
 ##       [--seat=N] [--frames]
 ##
-## crew: every move on one deck, seen from ahead and to the side, a seat's hat and
-## coat apiece. arms: a seat's own arms (FirstPersonArms) through a first-person
+## crew: every move on one deck, seen from ahead and to the side, each seat's person
+## (Figure) in turn. arms: a seat's own arms (FirstPersonArms) through a first-person
 ## lens, one frame per move, laid out in a grid with the crosshair marked (and with
 ## --frames each move's frame whole as well, beside the sheet, to look at closely).
-## hats: every
-## hat close up on the head it seats on, from ahead and from behind, in a grid.
+## hats: every seat's head close up, in its hat, cap or hair, from ahead and from
+## behind, in a grid.
 
 const RunMatch := preload("res://tools/run_match.gd")
 const SEED := 1701
 const SEATS := 8
-## The seat whose arms the arms view shows, unless --seat names another: each coat's
-## sleeves and cuffs are its own.
+## The seat whose arms the arms view shows, unless --seat names another: each
+## person's sleeves and hands are their own.
 const EYE_SEAT := 4
 ## How long each move is held before it is drawn, in seconds: a stride under way, a
 ## wind-up drawn back, a stagger's flinch landed.
@@ -247,13 +247,13 @@ func _stage_crew() -> void:
 	camera.look_at_from_position(Vector3(0.0, 1.9, 7.2), Vector3(0.0, 1.0, 0.0))
 
 
-## Every hat on the head of the first seat that wears it, one head on the deck at a
+## Every seat's head, in its hat, cap or hair (FigureLook), one head on the deck at a
 ## time.
 func _stage_hats() -> void:
-	for hat: Brawler.Hat in Brawler.Hat.values():
+	for seat in SEATS:
 		var body := Brawler.new()
 		root.add_child(body)
-		body.setup(Brawler.HATS.find(hat), _rules, false)
+		body.setup(seat, _rules, false)
 		body.rotation.y = -PI * 0.5
 		_bodies.append(body)
 	_camera = Camera3D.new()
