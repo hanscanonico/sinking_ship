@@ -7,7 +7,9 @@ extends GutTest
 const SEATS := 16
 const LIMBS: Array[StringName] = [&"upperarm_l", &"lowerarm_l", &"thigh_r", &"calf_r", &"spine_03"]
 const LIMB_ENDS: Array[StringName] = [&"lowerarm_l", &"hand_l", &"calf_r", &"foot_r", &"neck_01"]
-const SAILOR_LIMBS: Array[StringName] = [&"upperarm_l", &"lowerarm_l", &"thigh_r", &"calf_r", &"chest"]
+const SAILOR_LIMBS: Array[StringName] = [
+	&"upperarm_l", &"lowerarm_l", &"thigh_r", &"calf_r", &"chest"
+]
 
 var _ship: Node3D
 var _rules: BrawlRules
@@ -45,10 +47,14 @@ func test_a_woman_wears_a_skirt_and_a_man_his_outfit() -> void:
 		assert_true(look.wears("Body"), "seat %d has a body" % seat)
 		assert_true(look.wears(look.dressed()), "seat %d is dressed" % seat)
 		assert_eq(look.wears("Skirt"), look.is_woman, "seat %d's skirt" % seat)
-		assert_false(look.is_woman and look.wears("Moustache"), "seat %d: no woman's moustache" % seat)
+		assert_false(
+			look.is_woman and look.wears("Moustache"), "seat %d: no woman's moustache" % seat
+		)
 		assert_false(look.wears("Cap") and look.wears("Bowler"), "seat %d wears one hat" % seat)
 		if look.outfit == "Suit":
-			assert_true(look.wears("Shoes") and not look.wears("Boots"), "seat %d: a suit's shoes" % seat)
+			assert_true(
+				look.wears("Shoes") and not look.wears("Boots"), "seat %d: a suit's shoes" % seat
+			)
 
 
 func test_a_coat_is_the_seats_colour_over_the_weaves_grey() -> void:
@@ -67,7 +73,9 @@ func test_a_figure_wears_only_its_own_clothes_in_the_figure_shader() -> void:
 		var figure := body.figure()
 		assert_gt(figure.meshes().size(), 2, "seat %d is drawn" % seat)
 		for mesh: MeshInstance3D in figure.meshes():
-			assert_true(figure.look.wears(String(mesh.name)), "seat %d wears %s" % [seat, mesh.name])
+			assert_true(
+				figure.look.wears(String(mesh.name)), "seat %d wears %s" % [seat, mesh.name]
+			)
 			for surface in mesh.mesh.get_surface_count():
 				var material := mesh.get_surface_override_material(surface) as ShaderMaterial
 				assert_not_null(material, "seat %d's %s has its material" % [seat, mesh.name])
@@ -86,7 +94,9 @@ func test_a_figure_stands_its_share_of_the_sailors_height() -> void:
 		assert_almost_eq(
 			standing, _rules.body_height * figure.look.height, 0.002, "seat %d's height" % seat
 		)
-		assert_gte(Brawler.headgear(seat, _rules), standing - 0.002, "seat %d's hat is over it" % seat)
+		assert_gte(
+			Brawler.headgear(seat, _rules), standing - 0.002, "seat %d's hat is over it" % seat
+		)
 
 
 func test_a_figure_turns_its_limbs_as_the_sailor_does() -> void:
@@ -136,7 +146,8 @@ func test_a_womans_skirt_hangs_past_her_legs_in_a_stride() -> void:
 	var skeleton := body.figure().skeleton()
 	var skirt := FigureSkirt.of(skeleton)
 	assert_not_null(skirt, "she has a skirt")
-	var hips := (body.figure().bone_position(&"thigh_l") + body.figure().bone_position(&"thigh_r")) * 0.5
+	var figure := body.figure()
+	var hips := (figure.bone_position(&"thigh_l") + figure.bone_position(&"thigh_r")) * 0.5
 	var widest := 0.0
 	for bone: int in skirt.bones():
 		var hem := skeleton.find_bone(skeleton.get_bone_name(bone) + FigureSkirt.HEM)
