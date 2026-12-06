@@ -3,13 +3,13 @@ extends GutTest
 ## laid out from her layout alone. Every leaf lies open on its face of its wall, within
 ## its reach of it and clear of whatever stands there, and no two leaves meet.
 
-const SHIPS: Array[String] = ["steamer", "freighter", "ferry"]
+const SHIPS: Array[StringName] = [&"steamer", &"freighter", &"ferry"]
 ## How far into its wall a leaf's vertex may stand, in metres.
 const SLACK := 0.001
 
 
-func _space(ship: String) -> ShipSpace:
-	return ShipSpace.new(load("res://data/ships/%s.tres" % ship))
+func _space(ship: StringName) -> ShipSpace:
+	return ShipSpace.new(Fleet.layout(ship))
 
 
 func _leaves(space: ShipSpace) -> Array[DoorFittings.Doorway]:
