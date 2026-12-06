@@ -823,10 +823,9 @@ crew-capture:
 		--capture="$(if $(filter $(CURDIR)/captures/match_%,$(CAPTURE)),$(CURDIR)/captures/crew_$(VIEW).png,$(CAPTURE))" \
 		--view=$(VIEW) $(if $(EYE),--seat=$(EYE)) $(if $(FRAMES),--frames) | grep -v '^\[godot_ai'
 
-# `make sailor`: rebuilds the brawlers' sailor — rig, body and clips — from
-# assets/characters/sailor/gen_sailor.py, with Blender headless, into sailor.blend and
-# the sailor.glb the game loads, and its hats from gen_hats.py into hats.blend and
-# hats.glb; Godot reimports the .glb files on its next import. Not
+# `make sailor`: rebuilds the brawlers' puppet, the sailor — rig, bare body and clips —
+# from assets/characters/sailor/gen_sailor.py, with Blender headless, into sailor.blend
+# and the sailor.glb the game loads; Godot reimports the .glb on its next import. Not
 # part of verify, as for models. The sailor's README says how it is built.
 sailor:
 	@command -v "$(BLENDER)" >/dev/null || { \
@@ -837,10 +836,6 @@ sailor:
 		--python assets/characters/sailor/gen_sailor.py -- \
 		"$(CURDIR)/assets/characters/sailor/sailor.blend" "$(CURDIR)/assets/characters/sailor/sailor.glb" \
 		| { grep '^gen_sailor' || true; }
-	@set -o pipefail; "$(BLENDER)" --background --factory-startup --python-exit-code 1 \
-		--python assets/characters/sailor/gen_hats.py -- \
-		"$(CURDIR)/assets/characters/sailor/hats.blend" "$(CURDIR)/assets/characters/sailor/hats.glb" \
-		| { grep '^gen_hats' || true; }
 
 # `make figures`: re-exports the seven people every seat is drawn as (#878, Figure) from
 # the Unity port, whose files are their source of record (PORT=, ../sinking_ship_unity by

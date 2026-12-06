@@ -17,20 +17,14 @@ const SEAT_COLOURS: Array[Color] = [
 	Color("0072b2"),
 	Color("6f1d46"),
 ]
-## Eyes, hat bands and outlines: one dark for every seat, so the crew reads as a
+## Outlines: one dark for every seat, so the crew reads as a
 ## set.
 const INK := Color("23262e")
 ## The disc at a brawler's feet while a shove winds up and lands.
 const SHOVE_FLASH := Color(1.0, 1.0, 1.0)
 const MARKER := Color(1.0, 1.0, 1.0)
-## The crew's clothes (Brawler): the seat's colour is the coat, and everything else
-## a quiet neutral under it, so the seat still reads first at any range.
-const SKIN := Color("e2ae8a")
-const SHIRT := Color("ece6d6")
+## Leather, as the ship's fittings wear it.
 const LEATHER := Color("4d3424")
-const STRAW := Color("dcc68e")
-const HAIR: Array[Color] = [Color("33241a"), Color("1c1b1f"), Color("9a4c25"), Color("8f8a82")]
-const TROUSERS: Array[Color] = [Color("3a3d46"), Color("564539"), Color("2c3447"), Color("6c6a64")]
 ## A shove's hands as it winds up and lands.
 const HAND_FLASH := Color("ffd36e")
 ## A shove coming: the body's edge, its outline and a charge's sparks, ember at a

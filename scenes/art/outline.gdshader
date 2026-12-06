@@ -14,7 +14,7 @@ uniform float width = 0.0;
 uniform float reach = 0.0;
 // How strongly the edge throbs brighter, 0…1: a full charge's.
 uniform float beat = 0.0;
-// Drawn toward the eye as the clothes it inks are (brawler.gdshader), so the edge
+// Drawn toward the eye as the clothes it inks are (figure.gdshaderinc), so the edge
 // stays round them: 1 for any body but a seat's own arms.
 uniform float eye_squash = 1.0;
 uniform float eye_near = 0.05;
