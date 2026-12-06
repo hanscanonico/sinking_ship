@@ -118,6 +118,9 @@ A prop placed a hundred times is parsed once.
 | `bath_lantern` | `LinerBath._lantern`, round each pendant of the Turkish bath | furniture | 376 |
 | `pool_ladder` | `LinerBath.pool`, over the swimming bath's rim at its aft end | furniture | 368 |
 | `electrolier` | `LinerDining._chandelier`, round each pendant of the first-class dining saloon | hero | 282 |
+| `porthole_inner` | `ShipFittings._pane`, every glazed porthole seen from inside her: its hinged port, the deadlight hooked up over it (the Unity port's, `tools/port_models.py`) | hero | 698 |
+| `porthole_outer` | `ShipFittings._pane`, every glazed porthole seen from outside her: its rim and the rigol over it (the Unity port's) | furniture | 394 |
+| `window_frame` | `ShipFittings._pane`, every window, both faces, drawn out to its glass (the Unity port's) | furniture | 392 |
 | `sideboard_180`, `sideboard_64` | `LinerDining._sideboard` and `CabinDressing._sideboard`, by length (`CabinDressing.SIDEBOARDS`) | furniture | 288, 304 |
 | `dining_chair` | `PropArt`, a prop of its own: a chair at each quarter of a laid table, instanced by the hundred | wall decor | 144 |
 | `dining_table` | `PropArt`, a prop of its own: a laid table, round, with its four places, instanced | furniture | 400 |

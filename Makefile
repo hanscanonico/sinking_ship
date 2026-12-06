@@ -748,6 +748,16 @@ models:
 		--python tools/export_model.py -- "$$dir/$$name.glb" | { grep '^export_model' || true; } \
 		|| exit 1; done
 
+# `make port-models`: brings the Unity port's fittings over as this game's models (#874):
+# each family's Assets/Art/Models/FAMILY/Source~/FAMILY.blend in the port (PORT=,
+# ../sinking_ship_unity by default) through tools/port_models.py, with Blender headless,
+# into assets/models/NAME/NAME.blend for every part its table names; then `make models`
+# exports them. Not part of verify, as for models.
+PORTED_FAMILIES := ports
+port-models:
+	$(call require-blender)
+	@set -o pipefail; for family in $(PORTED_FAMILIES); do 		"$(BLENDER)" --background --factory-startup 		"$(PORT)/Assets/Art/Models/$$family/Source~/$$family.blend" --python-exit-code 1 		--python tools/port_models.py -- "$(CURDIR)/assets/models" | { grep '^port_models' || true; } 		|| exit 1; done
+
 # `make textures [NAMES="grain …"]` fetches the scanned CC0 material sets the ship is
 # painted with from Poly Haven and packs them for Godot into assets/textures/NAME/
 # (tools/fetch_textures.py; needs Pillow). Not part of verify: the packed maps are
@@ -908,7 +918,7 @@ format-check:
 # test is already one of test's scripts.
 .NOTPARALLEL:
 
-.PHONY: textures import native run replay match capture smoke play crew flood-invariants net-bench sim-bench exactness bench serve-local online-e2e export-server \
+.PHONY: port-models textures import native run replay match capture smoke play crew flood-invariants net-bench sim-bench exactness bench serve-local online-e2e export-server \
 	export-web export-mac export-win export-linux export-server-mac serve-web-local serve-web-local-stop fps arena \
 	hits bake census art-lint art-lint-changed art-lint-costs test test-changed durations goldens verify verify-changed check guard-check guard-check-changed ship ship-gen-check ship-gen-check-changed ship-check bake-ship \
 	bake-check ship-scene preview \

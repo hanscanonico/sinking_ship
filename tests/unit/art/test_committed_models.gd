@@ -113,6 +113,12 @@ func _rows() -> Dictionary:
 		"bath_lantern": ["furniture", _hangs_the_lantern_round_its_pendant],
 		"pool_ladder": ["furniture", _stands_the_ladder_over_the_pool_s_rim],
 		"electrolier": ["hero", _hangs_the_electrolier_round_its_pendant],
+		"porthole_inner":
+		["hero", _rings_its_glass_on_its_wall.bind(_porthole(), "porthole_inner")],
+		"porthole_outer":
+		["furniture", _rings_its_glass_on_its_wall.bind(_porthole(), "porthole_outer")],
+		"window_frame":
+		["furniture", _rings_its_glass_on_its_wall.bind(ShipFittings.WINDOW_SIZE, "window_frame")],
 		"sideboard_180":
 		["furniture", _is_the_sideboard_made_for.bind(_dining_sideboard(), "sideboard_180")],
 		"sideboard_64":
@@ -299,6 +305,24 @@ func _fills_its_box_off_its_wall(box: AABB, wanted: AABB, name: String) -> void:
 	assert_almost_eq(box.end, wanted.end, Vector3.ONE * TOLERANCE, name + ": high")
 	assert_gte(box.position.z, -0.001, name + ": nothing in its wall")
 	assert_lte(box.end.z, wanted.end.z + 0.001, name + ": no deeper than its box")
+
+
+## A porthole's glass, across and up (ShipFittings.PORTHOLE_RADIUS).
+static func _porthole() -> Vector2:
+	return Vector2.ONE * ShipFittings.PORTHOLE_RADIUS * 2.0
+
+
+## A pane's fitting (ShipFittings._pane), made for [param glass] across and up: square
+## round its middle, wider and taller than its glass, its back on its wall — set
+## ShipFittings.MODEL_PROUD off it — and no deeper off it than a wall fitting may stand
+## (FurnishingCheck), so it never comes between a body and its wall.
+func _rings_its_glass_on_its_wall(box: AABB, glass: Vector2, name: String) -> void:
+	assert_almost_eq(box.get_center().x, 0.0, TOLERANCE, name + ": square across its glass")
+	assert_gte(box.size.x, glass.x, name + ": round its glass, across")
+	assert_lte(box.position.y, -glass.y * 0.5, name + ": round its glass, under it")
+	assert_gte(box.end.y, glass.y * 0.5, name + ": round its glass, over it")
+	assert_gte(box.position.z, -ShipFittings.MODEL_PROUD - 0.001, name + ": nothing in its wall")
+	assert_lte(box.end.z, FurnishingCheck.TOLERANCE, name + ": flat to its wall")
 
 
 ## A wall fitting of CabinDressing's: its box as _fills_its_box_off_its_wall has it,

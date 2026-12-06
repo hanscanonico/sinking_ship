@@ -19,8 +19,6 @@ const WINDOW_SIZE := Vector2(0.55, 0.6)
 ## A helm's window where a full one has no room.
 const NARROW_WINDOW := Vector2(0.38, 0.6)
 const WINDOW_FRAME := 0.06
-## The bars dividing a window's glass into panes.
-const GLAZING_BAR := 0.025
 ## Glass is centred this high over its floor, this far apart, and kept this far from
 ## a wall's end or a room's corner.
 const WINDOW_HEIGHT := 1.45
@@ -29,6 +27,14 @@ const WINDOW_MARGIN := 0.4
 ## No porthole stands within this of her waterline, in metres (a stokehold's lining).
 const PORT_FREEBOARD := 1.0
 const GLASS_PROUD := 0.012
+## The modelled glass (assets/models, from the Unity port): a porthole's inside and
+## outside — PORTHOLE_RADIUS of glass, at the model's size — and a window's frame, made
+## for WINDOW_SIZE of glass and drawn out to any other; each one's back stands this far
+## off its wall.
+const PORTHOLE_INNER_MODEL := "porthole_inner"
+const PORTHOLE_OUTER_MODEL := "porthole_outer"
+const WINDOW_MODEL := "window_frame"
+const MODEL_PROUD := 0.003
 ## A porthole in the hull stands this far off its curved plating.
 const HULL_GLASS_PROUD := 0.03
 const FRAME_PROUD := 0.01
@@ -842,9 +848,12 @@ func _deadlight(mesh: ShipMesh, centre: Vector3, normal: Vector3) -> void:
 		mesh.turned_box(place, Vector3(0.05, 0.03, 0.03), ShipPaints.brass, 0)
 
 
-## A porthole (round, brass-ringed) or a window (square, wooden frame) centred on
-## [param centre], facing [param normal]; a porthole with no glass in its ring unless
-## [param glazed].
+## A porthole or a window centred on [param centre], facing [param normal], its glass
+## in [param glass]: the Unity port's models (#874, tools/port_models.py) — a porthole's
+## brass rim with the rigol over it outside her, its hinged port with the deadlight hooked
+## up over it inside; a window's brass frame, drawn out to [param size] — set back to
+## stand MODEL_PROUD off the wall the glass stood GLASS_PROUD off. A porthole left open
+## (not [param glazed]) keeps its plain ring, its glass swung in (_swung).
 func _pane(
 	mesh: ShipMesh,
 	centre: Vector3,
@@ -856,62 +865,38 @@ func _pane(
 ) -> void:
 	var right := normal.cross(Vector3.UP).normalized()
 	var up := right.cross(normal).normalized()
-	var lift := normal * FRAME_PROUD
-	if porthole:
-		var ring := PackedVector3Array()
-		var outer := PackedVector3Array()
-		for index in PORTHOLE_SEGMENTS:
-			var angle := TAU * index / PORTHOLE_SEGMENTS
-			var spoke := right * cos(angle) + up * sin(angle)
-			ring.append(centre + spoke * PORTHOLE_RADIUS)
-			outer.append(centre + spoke * (PORTHOLE_RADIUS + PORTHOLE_RING) + lift)
-		if glazed:
-			mesh.polygon(ring, normal, glass, centre.y - PORTHOLE_RADIUS, NAN)
-		for index in PORTHOLE_SEGMENTS:
-			var next := (index + 1) % PORTHOLE_SEGMENTS
-			mesh.quad(
-				ring[index] + lift,
-				ring[next] + lift,
-				outer[next],
-				outer[index],
-				normal,
-				ShipPaints.brass,
-				ShipMesh.RIM_V0
-			)
+	if glazed:
+		var inside := glass == ShipPaints.glass_in
+		var named := WINDOW_MODEL
+		var drawn := Vector3.ONE
+		if porthole:
+			named = PORTHOLE_INNER_MODEL if inside else PORTHOLE_OUTER_MODEL
+		else:
+			drawn = Vector3(size.x / WINDOW_SIZE.x, size.y / WINDOW_SIZE.y, 1.0)
+		var turn := Basis(-right * drawn.x, up * drawn.y, normal * drawn.z)
+		var back := centre - normal * (GLASS_PROUD - MODEL_PROUD)
+		var glazing := {ShipPaints.glass_in: glass, ShipPaints.glass_out: glass}
+		mesh.model(ShipModel.named(named), Transform3D(turn, back), glazing)
 		return
-	var half := size * 0.5
-	mesh.quad(
-		centre - right * half.x - Vector3.UP * half.y,
-		centre + right * half.x - Vector3.UP * half.y,
-		centre + right * half.x + Vector3.UP * half.y,
-		centre - right * half.x + Vector3.UP * half.y,
-		normal,
-		glass,
-		0,
-		centre.y - half.y,
-		NAN
-	)
-	var grow := half + Vector2.ONE * WINDOW_FRAME
-	# Each bar and its rims: the frame's are darkened, the glazing bars' are not.
-	var bars := [
-		[Rect2(-grow.x, -grow.y, grow.x * 2.0, WINDOW_FRAME), ShipMesh.RIM_ALL],
-		[Rect2(-grow.x, half.y, grow.x * 2.0, WINDOW_FRAME), ShipMesh.RIM_ALL],
-		[Rect2(-grow.x, -half.y, WINDOW_FRAME, half.y * 2.0), ShipMesh.RIM_ALL],
-		[Rect2(half.x, -half.y, WINDOW_FRAME, half.y * 2.0), ShipMesh.RIM_ALL],
-		[Rect2(-GLAZING_BAR * 0.5, -half.y, GLAZING_BAR, half.y * 2.0), 0],
-		[Rect2(-half.x, half.y * 0.2 - GLAZING_BAR * 0.5, half.x * 2.0, GLAZING_BAR), 0],
-	]
-	for bar: Array in bars:
-		var low := (bar[0] as Rect2).position
-		var high := (bar[0] as Rect2).end
+	# An open porthole's plain ring: its glass is swung in, out of it.
+	var lift := normal * FRAME_PROUD
+	var ring := PackedVector3Array()
+	var outer := PackedVector3Array()
+	for index in PORTHOLE_SEGMENTS:
+		var angle := TAU * index / PORTHOLE_SEGMENTS
+		var spoke := right * cos(angle) + up * sin(angle)
+		ring.append(centre + spoke * PORTHOLE_RADIUS)
+		outer.append(centre + spoke * (PORTHOLE_RADIUS + PORTHOLE_RING) + lift)
+	for index in PORTHOLE_SEGMENTS:
+		var next := (index + 1) % PORTHOLE_SEGMENTS
 		mesh.quad(
-			centre + right * low.x + Vector3.UP * low.y + lift,
-			centre + right * high.x + Vector3.UP * low.y + lift,
-			centre + right * high.x + Vector3.UP * high.y + lift,
-			centre + right * low.x + Vector3.UP * high.y + lift,
+			ring[index] + lift,
+			ring[next] + lift,
+			outer[next],
+			outer[index],
 			normal,
-			ShipPaints.frame,
-			bar[1]
+			ShipPaints.brass,
+			ShipMesh.RIM_V0
 		)
 
 
