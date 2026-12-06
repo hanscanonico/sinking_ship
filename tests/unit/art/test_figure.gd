@@ -99,6 +99,17 @@ func test_a_figure_stands_its_share_of_the_sailors_height() -> void:
 		)
 
 
+func test_a_figures_soles_stand_on_the_deck() -> void:
+	for seat in 8:
+		var body := _body(seat)
+		var root := body.model_root()
+		var lowest := INF
+		for drawn: MeshInstance3D in body.figure().meshes():
+			var into := root.global_transform.affine_inverse() * drawn.global_transform
+			lowest = minf(lowest, (into * drawn.get_aabb()).position.y)
+		assert_almost_eq(lowest * root.scale.y, 0.0, 0.005, "seat %d's soles" % seat)
+
+
 func test_a_figure_turns_its_limbs_as_the_sailor_does() -> void:
 	for seat in [0, 1]:
 		var body := _body(seat)
