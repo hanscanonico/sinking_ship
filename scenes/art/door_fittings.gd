@@ -390,6 +390,19 @@ static func leaf_model(doorway: Doorway) -> String:
 	return WOOD_LEAF if doorway.kind == Kind.WOOD else STEEL_LEAF
 
 
+## Whether an open leaf lies at [param point] of [param space]'s ship, or within
+## [param margin] of it along its wall: so nothing else is hung there (DeckLights).
+static func leaf_over(space: ShipSpace, point: Vector3, margin: float) -> bool:
+	_laid(space)
+	var at := Vector2(point.x, point.z)
+	for index in _leaves.size():
+		var sill := _leaf_sills[index]
+		if point.y >= sill and point.y <= sill + LEAF_TOP:
+			if _leaves[index].grow(margin).has_point(at):
+				return true
+	return false
+
+
 ## Every doorway of [param space]'s layout, by its lintel (_lay).
 static func doorways(space: ShipSpace) -> Dictionary:
 	return _laid(space)
