@@ -1,7 +1,7 @@
 class_name FirstPersonArms
 extends Node3D
-## Your own arms in first person (D14): the viewed seat's own arms, its coat's
-## sleeves, cuffs and hands modelled finer than a crew body (Brawler.ARMS), on a crew
+## Your own arms in first person (D14): the viewed seat's own arms, its person's
+## sleeves and hands (Figure.show_arms_only), on a crew
 ## brawler hung from the camera by its chest — held upright under the eye whatever the
 ## clip does with the body — so only sleeves and hands come into view, low and to the
 ## sides of the crosshair and clear of the readouts at the bottom left. It is posed as
