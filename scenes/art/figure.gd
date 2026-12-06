@@ -139,6 +139,8 @@ func setup(seat: int) -> void:
 	var crowns := _crowns_of(look)
 	scale = Vector3.ONE * (SAILOR_CROWN / crowns["crown"] * look.height)
 	_ratio = 1.0 / scale.x
+	# Its soles on the floor: a MakeHuman boot's heel reaches a little under its origin.
+	position.y = -crowns["sole"] * scale.y
 
 
 ## How tall [param seat]'s figure stands, hat and all, as a share of the sim's body.
@@ -345,7 +347,8 @@ func _dress(mesh: MeshInstance3D) -> void:
 					mesh.set_blend_shape_value(index, look.face(shape))
 
 
-## [param seen]'s body's crown and the top of each of its hats, at rest, read once.
+## [param seen]'s body's crown, the top of each of its hats and its lowest sole, at rest,
+## read once.
 static func _crowns_of(seen: FigureLook) -> Dictionary:
 	var file := seen.file()
 	if not _crowns.has(file):
@@ -356,6 +359,10 @@ static func _crowns_of(seen: FigureLook) -> Dictionary:
 			if child is MeshInstance3D:
 				tops[String(child.name)] = (child as MeshInstance3D).get_aabb().end.y
 		tops["crown"] = tops["Body"]
+		tops["sole"] = 0.0
+		for child: Node in skeleton.get_children():
+			if child is MeshInstance3D and child.name in ["Body", "Boots", "Shoes"]:
+				tops["sole"] = minf(tops["sole"], (child as MeshInstance3D).get_aabb().position.y)
 		_crowns[file] = tops
 		model.free()
 	return _crowns[file]
