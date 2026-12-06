@@ -832,6 +832,19 @@ sailor:
 		"$(CURDIR)/assets/characters/sailor/hats.blend" "$(CURDIR)/assets/characters/sailor/hats.glb" \
 		| { grep '^gen_hats' || true; }
 
+# `make figures`: re-exports the seven people every seat is drawn as (#878, Figure) from
+# the Unity port, whose files are their source of record (PORT=, ../sinking_ship_unity by
+# default): each Assets/Art/Figures/NAME/Source~/NAME.blend through
+# tools/figures/export_figure.py, with Blender headless, into
+# assets/characters/figures/NAME.glb, and their maps through tools/figures/figure_maps.py
+# into assets/characters/figures/textures. Not part of verify, as for models.
+PORT ?= ../sinking_ship_unity
+FIGURES := person woman stout slight broad fuller slender
+figures:
+	@command -v "$(BLENDER)" >/dev/null || { 		echo "$@: Blender not found at $(BLENDER)" >&2; 		echo "$@: install Blender 5.2 so \`blender\` is on PATH, or pass BLENDER=<path>" >&2; 		exit 1; }
+	@set -o pipefail; for figure in $(FIGURES); do 		"$(BLENDER)" --background --python-exit-code 1 			"$(PORT)/Assets/Art/Figures/$$figure/Source~/$$figure.blend" 			--python tools/figures/export_figure.py -- 			"$(CURDIR)/assets/characters/figures/$$figure.glb" 			| { grep '^figure' || true; } || exit 1; 	done
+	python3 tools/figures/figure_maps.py "$(PORT)/Assets/Art" assets/characters/figures/textures
+
 # The gdtoolkit targets run their tool over every .gd file that is ours, on every
 # core, NPROC workers of 60 files each, after a warm-up on one file:
 # tools/gdtoolkit_each.sh says which files and why the warm-up stays.
@@ -899,4 +912,4 @@ format-check:
 	export-web export-mac export-win export-linux export-server-mac serve-web-local serve-web-local-stop fps arena \
 	hits bake census art-lint art-lint-changed art-lint-costs test test-changed durations goldens verify verify-changed check guard-check guard-check-changed ship ship-gen-check ship-gen-check-changed ship-check bake-ship \
 	bake-check ship-scene preview \
-	ship-blend bake-blend models model-sources sailor crew-capture lint format format-check
+	ship-blend bake-blend models model-sources sailor figures crew-capture lint format format-check

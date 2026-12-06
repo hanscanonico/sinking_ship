@@ -1,5 +1,10 @@
 # The sailor
 
+Since #878 the sailor is not drawn: every seat is a person (`assets/characters/figures`,
+`Figure`) who follows the sailor's skeleton. The sailor is still what its clips, the poses
+laid over them, the clinch and the carry move, and what the game measures a body by; the
+figure takes each bone's turn from it (`Figure.BONES`).
+
 Every brawler is this one figure: an original rig, body and set of clips, built in
 Blender from `gen_sailor.py` and nothing else, and dressed there in one of three
 outfits; its hats are built round its head by `gen_hats.py`. `sailor.blend` and

@@ -24,6 +24,11 @@ core/native_version.gd	DirAccess.open(folder)	native/src/*
 core/native_version.gd	FileAccess.get_file_as_bytes(folder.path_join(name))	native/src/*
 core/prop_kind.gd	ResourceLoader.exists(path)	data/props/*.tres
 core/prop_kind.gd	load(path)	data/props/*.tres
+scenes/art/figure.gd	ResourceLoader.exists(normal)	assets/characters/figures/textures/*
+scenes/art/figure.gd	load(base)	assets/characters/figures/textures/*
+scenes/art/figure.gd	load(file)	assets/characters/figures/*.glb
+scenes/art/figure.gd	load(look.file())	assets/characters/figures/*.glb
+scenes/art/figure.gd	load(normal)	assets/characters/figures/textures/*
 scenes/art/ship_model.gd	load(MODELS.path_join(name).path_join(name + ".glb"))	assets/models/*.glb
 scenes/art/ship_scans.gd	load(PATH % [set_name, set_name, kind])	assets/textures/*.jpg
 scenes/audio/audio_settings.gd	ResourceLoader.exists(path)	-
